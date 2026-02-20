@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/feedFragment"
+        android:icon="@drawable/feed_icon"
+        android:title="Feed" />
+    <item
+        android:id="@+id/createFragment"
+        android:icon="@drawable/add_icon"
+        android:title="Create" />
+
+    <item
+        android:id="@+id/analyticsFragment"
+        android:icon="@drawable/analytics_icon"
+        android:title="Analytics" />
+
+    <item
+        android:id="@+id/profileFragment"
+        android:icon="@drawable/profile_icon"
+        android:title="Profile" />
+
+    <item
+        android:id="@+id/staffFragment"
+        android:icon="@drawable/staff_icon"
+        android:title="Staff"
+        android:visible="false" />
+</menu>
