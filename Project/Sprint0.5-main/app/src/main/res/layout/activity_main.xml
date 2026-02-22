@@ -6,6 +6,12 @@
     android:layout_height="match_parent"
     tools:context=".view.MainActivity">
 
+    <Button
+        android:id="@+id/createAccount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="account creation"/>
+
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
