@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "896950710790",
+    "project_id": "cs2340-s26-team19",
+    "storage_bucket": "cs2340-s26-team19.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:896950710790:android:95b341c597a61e787f0987",
+        "android_client_info": {
+          "package_name": "com.example.sprintproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDuF9qoIuj1cBubsQdBy5J9p2rj984lmA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
