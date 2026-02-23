@@ -10,15 +10,21 @@ public class AccountViewModel extends ViewModel {
     private final AuthenticationModel repository = new AuthenticationModel();
     private final MutableLiveData<String> authResult = new MutableLiveData<>();
 
+    private final MutableLiveData<Boolean> isAdmin = new MutableLiveData<>(false);
+
     public LiveData<String> getAuthResult() {
         return authResult;
     }
+
+    public LiveData<Boolean> getIsAdmin() {return isAdmin;}
 
     public void register(String email, String password, boolean isAdmin) {
         repository.register(email, password, isAdmin, new AuthenticationModel.AuthCallback() {
             @Override
             public void onSuccess() {
                 authResult.setValue("success");
+
+                checkAdminStatus();
             }
 
             @Override
@@ -38,6 +44,15 @@ public class AccountViewModel extends ViewModel {
             @Override
             public void onFailure(String error) {
                 authResult.setValue(error);
+            }
+        });
+    }
+
+    public void checkAdminStatus() {
+        repository.getAdminStatus(new AuthenticationModel.AdminCallback() {
+            @Override
+            public void onResult(boolean admin) {
+                isAdmin.setValue(admin);
             }
         });
     }
