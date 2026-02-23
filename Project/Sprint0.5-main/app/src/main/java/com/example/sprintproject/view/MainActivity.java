@@ -1,10 +1,6 @@
 package com.example.sprintproject.view;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
-import androidx.navigation.ui.NavigationUI;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -13,8 +9,6 @@ import android.view.View;
 import android.widget.Button;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.viewmodel.AccountViewModel;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -23,39 +17,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        Button openbutton = findViewById(R.id.createAccount);
-
-        //set onclick listener to button
-        openbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                //create an intent to move to second activity
-                Intent intent = new Intent(MainActivity.this, accountActivity.class);
-
-                //add some data to pass
-                intent.putExtra("KEY", "Hello from main activity");
-
-                startActivity(intent);
-            }
-        });
-        AccountViewModel viewModel =
-                new ViewModelProvider(this).get(AccountViewModel.class);
-
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
-
-        viewModel.getIsAdmin().observe(this, admin -> {
-            bottomNavigationView.getMenu().findItem(R.id.staffFragment).setVisible(admin);
-        });
-
-        viewModel.checkAdminStatus();
-
-        NavHostFragment navHostFragment = (NavHostFragment)
-                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-
-        NavController navController = navHostFragment.getNavController();
-
-        NavigationUI.setupWithNavController(bottomNavigationView, navController);
     }
 
     @Override

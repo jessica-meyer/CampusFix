@@ -37,6 +37,21 @@ public class AuthenticationModel {
                 });
     }
 
+    public void login(String email, String password, AuthCallback callback) {
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onSuccess();
+                    } else {
+                        callback.onFailure(
+                                task.getException() != null ?
+                                        task.getException().getMessage() :
+                                        "Login failed"
+                        );
+                    }
+                });
+    }
+
     public interface AuthCallback {
         void onSuccess();
         void onFailure(String error);
