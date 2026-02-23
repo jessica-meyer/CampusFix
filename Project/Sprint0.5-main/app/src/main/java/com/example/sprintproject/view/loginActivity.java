@@ -1,4 +1,79 @@
 package com.example.sprintproject.view;
 
-public class loginActivity {
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.example.sprintproject.R;
+import com.example.sprintproject.viewmodel.AccountViewModel;
+
+public class loginActivity extends AppCompatActivity {
+    private final String TAG = "loginActivity";
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login);
+        AccountViewModel viewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+
+        EditText emailInput = findViewById(R.id.emailInput);
+        EditText passwordInput = findViewById(R.id.passwordInput);
+        Button loginButton = findViewById(R.id.loginButton);
+
+        loginButton.setOnClickListener(v -> {
+
+            String email = emailInput.getText().toString();
+            String password = passwordInput.getText().toString();
+
+            if (!email.isEmpty() && !password.isEmpty()) {
+                viewModel.login(email, password);
+            } else {
+                Toast.makeText(this, "Fields cannot be empty", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.getAuthResult().observe(this, result -> {
+            if ("success".equals(result)) {
+                Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, MainActivity.class));
+                finish();
+            } else {
+                Toast.makeText(this, result, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onStart(){
+        super.onStart();
+        Log.d(TAG, "onStart Called");
+    }
+
+    @Override
+    protected void onResume(){
+        super.onResume();
+        Log.d(TAG, "onResume Called");
+    }
+
+    @Override
+    protected void onPause(){
+        super.onPause();
+        Log.d(TAG, "onPause Called");
+    }
+    @Override
+    protected void onStop(){
+        super.onStop();
+        Log.d(TAG, "onStop Called");
+    }
+
+    @Override
+    protected void onDestroy(){
+        super.onDestroy();
+        Log.d(TAG, "onDestroy Called");
+    }
 }
