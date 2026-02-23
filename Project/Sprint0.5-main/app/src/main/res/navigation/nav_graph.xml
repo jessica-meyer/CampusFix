@@ -7,30 +7,30 @@
 
     <fragment
         android:id="@+id/feedFragment"
-        android:name="com.example.sprintproject.feedFragment"
+        android:name="com.example.sprintproject.view.feedFragment"
         android:label="Issue Feed"
         tools:layout="@layout/fragment_feed" />
 
     <fragment
         android:id="@+id/analyticsFragment"
-        android:name="com.example.sprintproject.analyticsFragment"
+        android:name="com.example.sprintproject.view.analyticsFragment"
         android:label="Analytics"
         tools:layout="@layout/fragment_analytics" />
 
     <fragment
         android:id="@+id/createFragment"
-        android:name="com.example.sprintproject.createFragment"
+        android:name="com.example.sprintproject.view.createFragment"
         android:label="Create"
         tools:layout="@layout/fragment_create" />
     <fragment
         android:id="@+id/profileFragment"
-        android:name="com.example.sprintproject.profileFragment"
+        android:name="com.example.sprintproject.view.profileFragment"
         android:label="Profile"
         tools:layout="@layout/fragment_profile" />
 
     <fragment
         android:id="@+id/staffFragment"
-        android:name="com.example.sprintproject.staffFragment"
+        android:name="com.example.sprintproject.view.staffFragment"
         android:label="Staff"
         tools:layout="@layout/fragment_staff" />
 
