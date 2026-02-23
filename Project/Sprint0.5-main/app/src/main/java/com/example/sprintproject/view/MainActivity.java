@@ -1,6 +1,7 @@
 package com.example.sprintproject.view;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
@@ -12,6 +13,7 @@ import android.view.View;
 import android.widget.Button;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.viewmodel.AccountViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
@@ -37,8 +39,16 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        AccountViewModel viewModel =
+                new ViewModelProvider(this).get(AccountViewModel.class);
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
+
+        viewModel.getIsAdmin().observe(this, admin -> {
+            bottomNavigationView.getMenu().findItem(R.id.staffFragment).setVisible(admin);
+        });
+
+        viewModel.checkAdminStatus();
 
         NavHostFragment navHostFragment = (NavHostFragment)
                 getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
