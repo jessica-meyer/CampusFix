@@ -41,4 +41,27 @@ public class AuthenticationModel {
         void onSuccess();
         void onFailure(String error);
     }
+    public interface AdminCallback {
+        void onResult(boolean isAdmin);
+
+    }
+    public void getAdminStatus(AdminCallback callback) {
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+
+        if (user == null) {
+            callback.onResult(false);
+            return;
+        }
+
+        db.child("users")
+                .child(user.getUid())
+                .child("admin")
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    Boolean value = snapshot.getValue(Boolean.class);
+                    callback.onResult(Boolean.TRUE.equals(value));
+                })
+                .addOnFailureListener(e -> callback.onResult(false));
+    }
 }
