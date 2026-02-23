@@ -17,22 +17,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        Button openbutton = findViewById(R.id.createAccount);
-
-        //set onclick listener to button
-        openbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                //create an intent to move to second activity
-                Intent intent = new Intent(MainActivity.this, accountActivity.class);
-
-                //add some data to pass
-                intent.putExtra("KEY", "Hello from main activity");
-
-                startActivity(intent);
-            }
-        });
     }
 
     @Override

@@ -15,8 +15,21 @@ public class AccountViewModel extends ViewModel {
     }
 
     public void register(String email, String password, boolean isAdmin) {
-
         repository.register(email, password, isAdmin, new AuthenticationModel.AuthCallback() {
+            @Override
+            public void onSuccess() {
+                authResult.setValue("success");
+            }
+
+            @Override
+            public void onFailure(String error) {
+                authResult.setValue(error);
+            }
+        });
+    }
+
+    public void login(String email, String password) {
+        repository.login(email, password, new AuthenticationModel.AuthCallback() {
             @Override
             public void onSuccess() {
                 authResult.setValue("success");

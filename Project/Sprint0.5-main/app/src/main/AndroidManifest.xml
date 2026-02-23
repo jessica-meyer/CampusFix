@@ -24,6 +24,9 @@
         <activity
             android:name=".view.accountActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.loginActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
