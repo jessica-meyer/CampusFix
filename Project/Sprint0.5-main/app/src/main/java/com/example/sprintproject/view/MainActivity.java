@@ -29,9 +29,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
-
         AccountViewModel viewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
 
         viewModel.getIsAdmin().observe(this, admin -> {
             bottomNavigationView.getMenu().findItem(R.id.staffFragment).setVisible(admin);
@@ -42,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
         NavController navController = navHostFragment.getNavController();
 
         NavigationUI.setupWithNavController(bottomNavigationView, navController);
+
+        viewModel.loadUserData();
+        viewModel.checkAdminStatus();
     }
 
     @Override

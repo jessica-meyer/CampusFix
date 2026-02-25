@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodel.AccountViewModel;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class loginActivity extends AppCompatActivity {
     private final String TAG = "loginActivity";
@@ -24,6 +26,7 @@ public class loginActivity extends AppCompatActivity {
         EditText emailInput = findViewById(R.id.emailInput);
         EditText passwordInput = findViewById(R.id.passwordInput);
         Button loginButton = findViewById(R.id.loginButton);
+        Button createAccount = findViewById(R.id.createAccountButton);
 
         loginButton.setOnClickListener(v -> {
 
@@ -35,6 +38,11 @@ public class loginActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(this, "Fields cannot be empty", Toast.LENGTH_SHORT).show();
             }
+        });
+
+        createAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(this, accountActivity.class);
+            startActivity(intent);
         });
 
         viewModel.getAuthResult().observe(this, result -> {

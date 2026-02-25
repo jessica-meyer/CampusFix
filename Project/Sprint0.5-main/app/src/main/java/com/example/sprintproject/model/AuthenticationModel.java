@@ -79,4 +79,25 @@ public class AuthenticationModel {
                 })
                 .addOnFailureListener(e -> callback.onResult(false));
     }
+
+    public interface UserDataCallback {
+        void onResult(String email, String uid);
+    }
+
+    public void loadUserData(UserDataCallback callback) {
+        FirebaseUser user = mAuth.getCurrentUser();
+
+        if (user == null) {
+            callback.onResult(null, null);
+            return;
+        }
+
+        db.child("users").child(user.getUid()).get()
+                .addOnSuccessListener(snapshot -> {
+                    String email = snapshot.child("email").getValue(String.class);
+                    String uid = snapshot.child("uid").getValue(String.class);
+                    callback.onResult(email, uid);
+                })
+                .addOnFailureListener(e -> callback.onResult(null, null));
+    }
 }
