@@ -12,9 +12,14 @@ public class AccountViewModel extends ViewModel {
 
     private final MutableLiveData<Boolean> isAdmin = new MutableLiveData<>(false);
 
+    private final MutableLiveData<String> userEmail = new MutableLiveData<>();
+    private final MutableLiveData<String> userUid = new MutableLiveData<>();
+
     public LiveData<String> getAuthResult() {
         return authResult;
     }
+    public LiveData<String> getUserEmail() { return userEmail; }
+    public LiveData<String> getUserUid() { return userUid; }
 
     public LiveData<Boolean> getIsAdmin() {return isAdmin;}
 
@@ -55,5 +60,19 @@ public class AccountViewModel extends ViewModel {
                 isAdmin.setValue(admin);
             }
         });
+    }
+
+    public void loadUserData() {
+        repository.loadUserData(new AuthenticationModel.UserDataCallback() {
+            @Override
+            public void onResult(String email, String uid) {
+                userEmail.setValue(email);
+                userUid.setValue(uid);
+            }
+        });
+    }
+
+    public boolean isLogin() {
+        return userUid.getValue() != null;
     }
 }
