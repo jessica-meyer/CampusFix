@@ -32,7 +32,7 @@
         android:id="@+id/adminBox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Admin"
+        android:text="I am a staff member"
         app:layout_constraintTop_toBottomOf="@+id/passwordInput"/>
 
     <Button

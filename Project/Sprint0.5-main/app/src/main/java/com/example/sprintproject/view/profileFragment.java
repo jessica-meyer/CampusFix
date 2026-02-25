@@ -1,14 +1,20 @@
 package com.example.sprintproject.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.viewmodel.AccountViewModel;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -60,7 +66,35 @@ public class profileFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_profile, container, false);
+
+
+//-------------------------------------------profile text--------------------------------------------------------------
+        AccountViewModel viewModel = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+
+        TextView emailText = view.findViewById(R.id.emailText);
+        TextView uidText = view.findViewById(R.id.uidText);
+
+        viewModel.getUserEmail().observe(getViewLifecycleOwner(), email -> {
+            emailText.setText(email);
+        });
+
+        viewModel.getUserUid().observe(getViewLifecycleOwner(), uid -> {
+            uidText.setText(uid);
+        });
+//---------------------------------------------------------------------------------------------------------------------
+
+
+        Button logOutButton = view.findViewById(R.id.logOutButton);
+        logOutButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(getActivity(), loginActivity.class);
+                startActivity(intent);
+            }
+        });
+
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_profile, container, false);
+        return view;
     }
 }
