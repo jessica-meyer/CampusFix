@@ -6,4 +6,10 @@
     </style>
 
     <style name="Theme.SprintProject" parent="Base.Theme.SprintProject" />
+    <style name="Theme.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/logo</item>
+        <item name="windowSplashScreenAnimationDuration">500</item>
+        <item name="postSplashScreenTheme">@style/Theme.SprintProject</item>
+    </style>
 </resources>
