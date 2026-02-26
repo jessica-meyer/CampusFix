@@ -8,6 +8,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
@@ -15,10 +16,13 @@ import com.example.sprintproject.viewmodel.AccountViewModel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import androidx.core.splashscreen.SplashScreen;
+
 public class loginActivity extends AppCompatActivity {
     private final String TAG = "loginActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
         AccountViewModel viewModel = new ViewModelProvider(this).get(AccountViewModel.class);
