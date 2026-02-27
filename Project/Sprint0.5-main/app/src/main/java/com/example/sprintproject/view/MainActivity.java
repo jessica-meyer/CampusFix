@@ -17,18 +17,21 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodel.AccountViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import androidx.core.splashscreen.SplashScreen;
+
 public class MainActivity extends AppCompatActivity {
 
 
     private final String TAG = "MainActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
-
         AccountViewModel viewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav);
 
         viewModel.getIsAdmin().observe(this, admin -> {
             bottomNavigationView.getMenu().findItem(R.id.staffFragment).setVisible(admin);
@@ -39,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
         NavController navController = navHostFragment.getNavController();
 
         NavigationUI.setupWithNavController(bottomNavigationView, navController);
+
+        viewModel.loadUserData();
+        viewModel.checkAdminStatus();
     }
 
     @Override
