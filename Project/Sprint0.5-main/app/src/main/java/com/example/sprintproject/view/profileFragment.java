@@ -68,32 +68,6 @@ public class profileFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
-
-//-------------------------------------------profile text--------------------------------------------------------------
-        AccountViewModel viewModel = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
-
-        TextView emailText = view.findViewById(R.id.emailText);
-        TextView uidText = view.findViewById(R.id.uidText);
-
-        viewModel.getUserEmail().observe(getViewLifecycleOwner(), email -> {
-            emailText.setText(email);
-        });
-
-        viewModel.getUserUid().observe(getViewLifecycleOwner(), uid -> {
-            uidText.setText(uid);
-        });
-//---------------------------------------------------------------------------------------------------------------------
-
-
-        Button logOutButton = view.findViewById(R.id.logOutButton);
-        logOutButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getActivity(), loginActivity.class);
-                startActivity(intent);
-            }
-        });
-
         // Inflate the layout for this fragment
         return view;
     }
