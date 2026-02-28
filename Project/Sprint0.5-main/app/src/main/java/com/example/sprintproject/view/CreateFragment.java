@@ -12,10 +12,10 @@ import com.example.sprintproject.R;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link staffFragment#newInstance} factory method to
+ * Use the {@link CreateFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class staffFragment extends Fragment {
+public class CreateFragment extends Fragment {
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -26,7 +26,7 @@ public class staffFragment extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    public staffFragment() {
+    public CreateFragment() {
         // Required empty public constructor
     }
 
@@ -36,11 +36,11 @@ public class staffFragment extends Fragment {
      *
      * @param param1 Parameter 1.
      * @param param2 Parameter 2.
-     * @return A new instance of fragment staffFragment.
+     * @return A new instance of fragment createFragment.
      */
     // TODO: Rename and change types and number of parameters
-    public static staffFragment newInstance(String param1, String param2) {
-        staffFragment fragment = new staffFragment();
+    public static CreateFragment newInstance(String param1, String param2) {
+        CreateFragment fragment = new CreateFragment();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -61,6 +61,6 @@ public class staffFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_staff, container, false);
+        return inflater.inflate(R.layout.fragment_create, container, false);
     }
 }
