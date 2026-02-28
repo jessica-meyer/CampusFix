@@ -16,10 +16,10 @@
             android:name=".view.MainActivity"
             android:exported="false" />
         <activity
-            android:name=".view.accountActivity"
+            android:name=".view.AccountActivity"
             android:exported="false" />
         <activity
-            android:name=".view.loginActivity"
+            android:name=".view.LoginActivity"
             android:theme="@style/Theme.Splash"
             android:exported="true">
             <intent-filter>
