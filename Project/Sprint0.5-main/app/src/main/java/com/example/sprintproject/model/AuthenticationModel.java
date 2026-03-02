@@ -19,12 +19,14 @@ public class AuthenticationModel {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if(user != null){
-                            Map<String, Object> userData = new HashMap<>();
-                            userData.put("email", user.getEmail());
-                            userData.put("uid", user.getUid());
-                            userData.put("admin", isAdmin);
+                            UserAccountModel account = new UserAccountModel(
+                                    user.getEmail(),
+                                    password,
+                                    user.getUid(),
+                                    isAdmin
+                            );
 
-                            db.child("users").child(user.getUid()).setValue(userData);
+                            db.child("users").child(user.getUid()).setValue(account);
                         }
                         callback.onSuccess();
                     } else {
