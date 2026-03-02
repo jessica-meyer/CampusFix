@@ -13,7 +13,7 @@ import com.example.sprintproject.viewmodel.StartScreenViewModel;
 import androidx.core.splashscreen.SplashScreen;
 
 public class StartScreenActivity extends AppCompatActivity {
-    private final String TAG = "startScreenActivity";
+    private final String TAG = "StartScreenActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
