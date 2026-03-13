@@ -5,8 +5,6 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
-import java.util.HashMap;
-import java.util.Map;
 
 public class AuthenticationModel {
     private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
@@ -18,7 +16,7 @@ public class AuthenticationModel {
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
-                        if(user != null){
+                        if (user != null) {
                             UserAccountModel account = new UserAccountModel(
                                     user.getEmail(),
                                     password,
@@ -31,8 +29,10 @@ public class AuthenticationModel {
                         callback.onSuccess();
                     } else {
                         callback.onFailure(
-                                task.getException() != null ?
-                                        task.getException().getMessage() :
+                                task.getException() != null
+                                        ?
+                                        task.getException().getMessage()
+                                        :
                                         "Registration failed"
                         );
                     }
@@ -46,22 +46,16 @@ public class AuthenticationModel {
                         callback.onSuccess();
                     } else {
                         callback.onFailure(
-                                task.getException() != null ?
-                                        task.getException().getMessage() :
+                                task.getException() != null
+                                        ?
+                                        task.getException().getMessage()
+                                        :
                                         "Login failed"
                         );
                     }
                 });
     }
 
-    public interface AuthCallback {
-        void onSuccess();
-        void onFailure(String error);
-    }
-    public interface AdminCallback {
-        void onResult(boolean isAdmin);
-
-    }
     public void getAdminStatus(AdminCallback callback) {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -82,10 +76,6 @@ public class AuthenticationModel {
                 .addOnFailureListener(e -> callback.onResult(false));
     }
 
-    public interface UserDataCallback {
-        void onResult(String email, String uid);
-    }
-
     public void loadUserData(UserDataCallback callback) {
         FirebaseUser user = mAuth.getCurrentUser();
 
@@ -101,5 +91,22 @@ public class AuthenticationModel {
                     callback.onResult(email, uid);
                 })
                 .addOnFailureListener(e -> callback.onResult(null, null));
+    }
+
+
+    public interface AuthCallback {
+        void onSuccess();
+
+        void onFailure(String error);
+    }
+
+    public interface AdminCallback {
+        void onResult(boolean isAdmin);
+
+    }
+
+
+    public interface UserDataCallback {
+        void onResult(String email, String uid);
     }
 }

@@ -18,17 +18,22 @@ public class AccountViewModel extends ViewModel {
     public LiveData<String> getAuthResult() {
         return authResult;
     }
-    public LiveData<String> getUserEmail() { return userEmail; }
-    public LiveData<String> getUserUid() { return userUid; }
+    public LiveData<String> getUserEmail() {
+        return userEmail;
+    }
+    public LiveData<String> getUserUid() {
+        return userUid;
+    }
 
-    public LiveData<Boolean> getIsAdmin() {return isAdmin;}
+    public LiveData<Boolean> getIsAdmin() {
+        return isAdmin;
+    }
 
     public void register(String email, String password, boolean isAdmin) {
         repository.register(email, password, isAdmin, new AuthenticationModel.AuthCallback() {
             @Override
             public void onSuccess() {
                 authResult.setValue("success");
-
                 checkAdminStatus();
             }
 
@@ -40,14 +45,18 @@ public class AccountViewModel extends ViewModel {
     }
 
     public void login(String email, String password) {
+
         repository.login(email, password, new AuthenticationModel.AuthCallback() {
+
             @Override
             public void onSuccess() {
+
                 authResult.setValue("success");
             }
 
             @Override
             public void onFailure(String error) {
+
                 authResult.setValue(error);
             }
         });

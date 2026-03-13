@@ -7,7 +7,7 @@ public class UserAccountModel {
     private String userId;
     private boolean isAdmin;
 
-    public UserAccountModel() {}
+    public UserAccountModel() { }
 
     public UserAccountModel(String email, String password, String userId, boolean isAdmin) {
         this.email = email;
