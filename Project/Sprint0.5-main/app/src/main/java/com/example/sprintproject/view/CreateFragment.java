@@ -2,6 +2,7 @@ package com.example.sprintproject.view;
 
 import android.os.Bundle;
 
+import androidx.appcompat.widget.AppCompatSpinner;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -39,16 +40,16 @@ public class CreateFragment extends Fragment {
         createViewModel = new ViewModelProvider(this).get(CreateViewModel.class);
 
         EditText titleInput = view.findViewById(R.id.etTitle);
-        EditText categoryInput = view.findViewById(R.id.etCategory);
-        EditText priorityInput = view.findViewById(R.id.etPriority);
+        AppCompatSpinner categoryInput = view.findViewById(R.id.etCategory);
+        AppCompatSpinner priorityInput = view.findViewById(R.id.etPriority);
         EditText locationInput = view.findViewById(R.id.etLocation);
         EditText descriptionInput = view.findViewById(R.id.etDescription);
 
         Button submitButton = view.findViewById(R.id.CreateIssueBtn);
         submitButton.setOnClickListener(v -> {
             String title = titleInput.getText().toString().trim();
-            String category = categoryInput.getText().toString().trim();
-            String priority = priorityInput.getText().toString().trim();
+            String category = categoryInput.getSelectedItem().toString().trim();
+            String priority = priorityInput.getSelectedItem().toString().trim();
             String location = locationInput.getText().toString().trim();
             String description = descriptionInput.getText().toString().trim();
 
@@ -59,19 +60,28 @@ public class CreateFragment extends Fragment {
                 return;
             }
 
-            String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
             Map<String, Object> issueData = new HashMap<>();
             issueData.put("title", title);
             issueData.put("category", category);
             issueData.put("priority", priority);
             issueData.put("location", location);
             issueData.put("description", description);
-            issueData.put("uid", uid);
 
             createViewModel.processSubmission(issueData);
 
             Toast.makeText(getContext(), "Submitting...", Toast.LENGTH_SHORT).show();
+
+            createViewModel.getSubmissionSuccess().observe(getViewLifecycleOwner(), success -> {
+                if (success != null && success) {
+                        titleInput.setText("");
+                        descriptionInput.setText("");
+                        categoryInput.setSelection(0);
+                        priorityInput.setSelection(0);
+                        locationInput.setText("");
+
+                    Toast.makeText(getContext(), "Issue submitted!", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
 
     }
