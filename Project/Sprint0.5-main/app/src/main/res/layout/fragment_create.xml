@@ -51,12 +51,15 @@
             android:text="Category:"
             android:textStyle="bold"
             android:textSize="20dp"/>
-        <EditText
+
+        <androidx.appcompat.widget.AppCompatSpinner
             android:id="@+id/etCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Category" />
+            android:layout_marginBottom="12dp"
+            android:entries="@array/issueCategories"
+            />
 
         <!-- Priority -->
         <TextView
@@ -65,12 +68,14 @@
             android:text="Priority:"
             android:textStyle="bold"
             android:textSize="20dp"/>
-        <EditText
+
+        <androidx.appcompat.widget.AppCompatSpinner
             android:id="@+id/etPriority"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Priority:" />
+            android:layout_marginBottom="12dp"
+            android:entries="@array/issuePriorities" />
 
         <!-- Location -->
         <TextView
@@ -84,6 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
             android:hint="Location" />
 
         <!-- Description -->
