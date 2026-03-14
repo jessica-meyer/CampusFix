@@ -3,15 +3,11 @@ package com.example.sprintproject.view;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
-import android.widget.Button;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodel.AccountViewModel;
@@ -22,7 +18,7 @@ import androidx.core.splashscreen.SplashScreen;
 public class MainActivity extends AppCompatActivity {
 
 
-    private final String TAG = "MainActivity";
+    private final String tag = "MainActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
@@ -37,7 +33,8 @@ public class MainActivity extends AppCompatActivity {
             bottomNavigationView.getMenu().findItem(R.id.staffFragment).setVisible(admin);
         });
 
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        NavHostFragment navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
 
         NavController navController = navHostFragment.getNavController();
 
@@ -48,31 +45,31 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart(){
+    protected void onStart() {
         super.onStart();
-        Log.d(TAG, "onStart Called");
+        Log.d(tag, "onStart Called");
     }
 
     @Override
-    protected void onResume(){
+    protected void onResume() {
         super.onResume();
-        Log.d(TAG, "onResume Called");
+        Log.d(tag, "onResume Called");
     }
 
     @Override
-    protected void onPause(){
+    protected void onPause() {
         super.onPause();
-        Log.d(TAG, "onPause Called");
+        Log.d(tag, "onPause Called");
     }
     @Override
-    protected void onStop(){
+    protected void onStop() {
         super.onStop();
-        Log.d(TAG, "onStop Called");
+        Log.d(tag, "onStop Called");
     }
 
     @Override
-    protected void onDestroy(){
+    protected void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestroy Called");
+        Log.d(tag, "onDestroy Called");
     }
 }
