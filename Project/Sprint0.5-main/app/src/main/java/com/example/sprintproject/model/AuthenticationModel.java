@@ -11,7 +11,8 @@ public class AuthenticationModel {
     private final FirebaseDatabase database = FirebaseDatabase.getInstance();
     private final DatabaseReference db = database.getReference();
 
-    public void register(String email, String password, boolean isAdmin, AuthCallback callback) {
+    public void register(String email, String password, String userName,
+                         boolean isAdmin, AuthCallback callback) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
@@ -21,6 +22,7 @@ public class AuthenticationModel {
                                     user.getEmail(),
                                     password,
                                     user.getUid(),
+                                    userName,
                                     isAdmin
                             );
 
@@ -80,7 +82,7 @@ public class AuthenticationModel {
         FirebaseUser user = mAuth.getCurrentUser();
 
         if (user == null) {
-            callback.onResult(null, null);
+            callback.onResult(null, null, null);
             return;
         }
 
@@ -88,9 +90,10 @@ public class AuthenticationModel {
                 .addOnSuccessListener(snapshot -> {
                     String email = snapshot.child("email").getValue(String.class);
                     String uid = snapshot.child("uid").getValue(String.class);
-                    callback.onResult(email, uid);
+                    String userName = snapshot.child("userName").getValue(String.class);
+                    callback.onResult(email, uid, userName);
                 })
-                .addOnFailureListener(e -> callback.onResult(null, null));
+                .addOnFailureListener(e -> callback.onResult(null, null, null));
     }
 
 
@@ -107,6 +110,6 @@ public class AuthenticationModel {
 
 
     public interface UserDataCallback {
-        void onResult(String email, String uid);
+        void onResult(String email, String uid, String userName);
     }
 }

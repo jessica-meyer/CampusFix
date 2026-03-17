@@ -25,18 +25,16 @@ public class AccountActivity extends AppCompatActivity {
         Button registerButton = findViewById(R.id.submitButton);
         EditText emailInput = findViewById(R.id.emailInput);
         EditText passwordInput = findViewById(R.id.passwordInput);
+        EditText userNameInput = findViewById(R.id.userNameInput);
         CheckBox adminBox = findViewById(R.id.adminBox);
 
         registerButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString();
             String password = passwordInput.getText().toString();
+            String userName = userNameInput.getText().toString();
             boolean isAdmin = adminBox.isChecked();
 
-            if (!email.isEmpty() && !password.isEmpty()) {
-                viewModel.register(email, password, isAdmin);
-            } else {
-                Toast.makeText(this, "Fields cannot be empty", Toast.LENGTH_SHORT).show();
-            }
+            viewModel.register(email, password, userName, isAdmin);
         });
 
         viewModel.getAuthResult().observe(this, result -> {
