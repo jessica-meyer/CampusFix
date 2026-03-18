@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.AuthenticationModel;
+import com.example.sprintproject.model.RegValidator;
 
 public class AccountViewModel extends ViewModel {
     private final AuthenticationModel repository = new AuthenticationModel();
@@ -37,34 +38,10 @@ public class AccountViewModel extends ViewModel {
     }
 
     public void register(String email, String password, String userName, boolean isAdmin) {
-        // email null verify
-        if (email == null) {
-            authResult.setValue("Email is null. Please write your correct email.");
-            return;
-        }
-        // email empty verify
-        if (email.isEmpty()) {
-            authResult.setValue("Email is empty. Please write your correct email.");
-            return;
-        }
-        // email whitespace verify
-        if (email.contains(" ")) {
-            authResult.setValue("Email has a whitespace. Please write your correct email.");
-            return;
-        }
-        // password null verify
-        if (password == null) {
-            authResult.setValue("Password is null. Please write your correct password.");
-            return;
-        }
-        // password empty verify
-        if (password.isEmpty()) {
-            authResult.setValue("Password is empty. Please write your correct password.");
-            return;
-        }
-        // password whitespace verify
-        if (password.contains(" ")) {
-            authResult.setValue("Password has a whitespace. Please write your correct password.");
+        String error = RegValidator.getValidationError(email, password);
+
+        if (error != null) {
+            authResult.setValue(error);
             return;
         }
 
