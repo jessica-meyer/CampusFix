@@ -34,11 +34,7 @@ public class LoginActivity extends AppCompatActivity {
             String email = emailInput.getText().toString();
             String password = passwordInput.getText().toString();
 
-            if (!email.isEmpty() && !password.isEmpty()) {
-                viewModel.login(email, password);
-            } else {
-                Toast.makeText(this, "Fields cannot be empty", Toast.LENGTH_SHORT).show();
-            }
+            viewModel.login(email, password);
         });
 
         createAccount.setOnClickListener(v -> {

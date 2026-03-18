@@ -8,7 +8,8 @@ import java.util.Map;
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    public void addIssueToFirestore(Map<String, Object> issueData, OnCompleteListener<Void> listener) {
+    public void addIssueToFirestore(Map<String, Object> issueData,
+                                    OnCompleteListener<Void> listener) {
         db.collection("issues")
                 .document()
                 .set(issueData)

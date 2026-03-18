@@ -9,12 +9,13 @@ public class UserAccountModel {
 
     public UserAccountModel() { }
 
-    public UserAccountModel(String email, String password, String userId, boolean isAdmin) {
+    public UserAccountModel(String email, String password, String userId,
+                            String userName, boolean isAdmin) {
         this.email = email;
         this.password = password;
         this.userId = userId;
+        this.userName = userName;
         this.isAdmin = isAdmin;
-        // add userName in future
     }
 
     public String getEmail() {

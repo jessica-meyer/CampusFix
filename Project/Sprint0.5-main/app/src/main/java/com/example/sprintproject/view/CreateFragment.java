@@ -53,8 +53,8 @@ public class CreateFragment extends Fragment {
             String location = locationInput.getText().toString().trim();
             String description = descriptionInput.getText().toString().trim();
 
-            if (title.isEmpty() || category.isEmpty() || priority.isEmpty() ||
-                    location.isEmpty() || description.isEmpty()) {
+            if (title.isEmpty() || category.isEmpty() || priority.isEmpty()
+                    || location.isEmpty() || description.isEmpty()) {
                 Toast.makeText(getContext(), "Please fill in all fields",
                         Toast.LENGTH_SHORT).show();
                 return;
@@ -73,11 +73,11 @@ public class CreateFragment extends Fragment {
 
             createViewModel.getSubmissionSuccess().observe(getViewLifecycleOwner(), success -> {
                 if (success != null && success) {
-                        titleInput.setText("");
-                        descriptionInput.setText("");
-                        categoryInput.setSelection(0);
-                        priorityInput.setSelection(0);
-                        locationInput.setText("");
+                    titleInput.setText("");
+                    descriptionInput.setText("");
+                    categoryInput.setSelection(0);
+                    priorityInput.setSelection(0);
+                    locationInput.setText("");
 
                     Toast.makeText(getContext(), "Issue submitted!", Toast.LENGTH_SHORT).show();
                 }
