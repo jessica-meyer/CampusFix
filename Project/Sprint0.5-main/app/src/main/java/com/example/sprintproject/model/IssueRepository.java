@@ -1,7 +1,11 @@
 package com.example.sprintproject.model;
 
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.Map;
 
@@ -16,4 +20,18 @@ public class IssueRepository {
                 .addOnCompleteListener(listener);
     }
 
+    public void getIssues(OnSuccessListener<QuerySnapshot> onSuccess,
+                          OnFailureListener onFailure) {
+        db.collection("issues")
+                .orderBy("timestamp", Query.Direction.DESCENDING)
+                .addSnapshotListener((querySnapshot, e) -> {
+                    if (e != null) {
+                        onFailure.onFailure(e);
+                        return;
+                    }
+                    if (querySnapshot != null) {
+                        onSuccess.onSuccess(querySnapshot);
+                    }
+                });
+    }
 }
