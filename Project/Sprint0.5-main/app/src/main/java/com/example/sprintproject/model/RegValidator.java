@@ -1,7 +1,7 @@
 package com.example.sprintproject.model;
 
 public class RegValidator {
-    public static String getValidationError(String email, String password){
+    public static String getValidationError(String email, String password) {
         // email null verify
         if (email == null) {
             return "Email is null. Please write your correct email.";

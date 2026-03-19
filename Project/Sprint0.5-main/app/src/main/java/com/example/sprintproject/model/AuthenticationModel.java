@@ -7,9 +7,20 @@ import com.google.firebase.database.FirebaseDatabase;
 
 
 public class AuthenticationModel {
+    private static AuthenticationModel instance;
     private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
     private final FirebaseDatabase database = FirebaseDatabase.getInstance();
     private final DatabaseReference db = database.getReference();
+
+    private AuthenticationModel() {
+    }
+
+    public static synchronized AuthenticationModel getInstance() {
+        if (instance == null) {
+            instance = new AuthenticationModel();
+        }
+        return instance;
+    }
 
     public void register(String email, String password, String userName,
                          boolean isAdmin, AuthCallback callback) {

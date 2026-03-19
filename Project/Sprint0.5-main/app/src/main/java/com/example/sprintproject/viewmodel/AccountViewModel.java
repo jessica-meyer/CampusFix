@@ -8,7 +8,7 @@ import com.example.sprintproject.model.AuthenticationModel;
 import com.example.sprintproject.model.RegValidator;
 
 public class AccountViewModel extends ViewModel {
-    private final AuthenticationModel repository = new AuthenticationModel();
+    private final AuthenticationModel repository = AuthenticationModel.getInstance();
     private final MutableLiveData<String> authResult = new MutableLiveData<>();
 
     private final MutableLiveData<Boolean> isAdmin = new MutableLiveData<>(false);
