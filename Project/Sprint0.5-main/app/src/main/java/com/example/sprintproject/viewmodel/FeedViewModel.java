@@ -61,7 +61,7 @@ public class FeedViewModel extends ViewModel {
         if (selectedCategory.equals("Open Issues")) {
             List<IssueModel> filtered = new ArrayList<>();
             for (IssueModel issue : allIssues) {
-                if ("Open".equals(issue.getStatus())) {
+                if ("Not Started".equals(issue.getStatus())) {
                     filtered.add(issue);
                 }
             }

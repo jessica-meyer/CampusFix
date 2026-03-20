@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueRepository;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FieldValue;
 
 import java.util.Map;
 
@@ -19,11 +21,11 @@ public class CreateViewModel extends ViewModel {
     }
 
     public void processSubmission(Map<String, Object> data) {
-        data.put("timestamp", System.currentTimeMillis());
-        data.put("status", "Open");
-        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        data.put("uid", uid);
+        data.put("timestamp", FieldValue.serverTimestamp());
+        data.put("status", "Not Started");
 
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String uid = user.getUid();
 
 
         repository.addIssueToFirestore(data, task -> {
