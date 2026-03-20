@@ -53,6 +53,9 @@ public class AccountViewModel extends ViewModel {
         });
     }
 
+    public void signOut() {
+        repository.signOut();
+    }
     public void checkAdminStatus() {
         repository.getAdminStatus(new AuthenticationModel.AdminCallback() {
             @Override

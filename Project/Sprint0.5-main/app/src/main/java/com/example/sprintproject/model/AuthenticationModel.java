@@ -52,6 +52,10 @@ public class AuthenticationModel {
                 });
     }
 
+    public void signOut() {
+        mAuth.signOut();
+    }
+
     public interface AuthCallback {
         void onSuccess();
         void onFailure(String error);
