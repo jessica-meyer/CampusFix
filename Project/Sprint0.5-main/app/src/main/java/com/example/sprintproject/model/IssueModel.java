@@ -17,13 +17,47 @@ public class IssueModel {
     private String documentId;
     private String creatorUserName;
 
-    public IssueModel() { }
+    public IssueModel() {
+
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public String getCreatorUserName() {
+        return creatorUserName;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public com.google.firebase.Timestamp getTimestamp() {
+        return timestamp;
+    }
 
     public void setDocumentId(String documentId) {
         this.documentId = documentId;
     }
 
-    public String getCategory() {
-        return category;
+    public void setTimestamp(com.google.firebase.Timestamp timestamp) {
+        this.timestamp = timestamp;
     }
 }

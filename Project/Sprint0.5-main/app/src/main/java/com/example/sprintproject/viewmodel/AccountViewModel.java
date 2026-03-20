@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.AuthenticationModel;
 import com.example.sprintproject.model.RegValidator;
+import com.example.sprintproject.model.UserAccountModel;
 
 public class AccountViewModel extends ViewModel {
     private final AuthenticationModel repository = AuthenticationModel.getInstance();
@@ -96,13 +97,26 @@ public class AccountViewModel extends ViewModel {
 
             @Override
             public void onSuccess() {
+                repository.loadUserData(new AuthenticationModel.UserDataCallback() {
+                    @Override
+                    public void onResult(String email, String uid, String uName) {
+                        userEmail.setValue(email);
+                        userUid.setValue(uid);
+                        userName.setValue(uName);
 
-                authResult.setValue("success");
+                        UserAccountModel.setCurrentUser(
+                                email, null, uid, uName, false
+                        );
+
+                        checkAdminStatus();
+
+                        authResult.setValue("success");
+                    }
+                });
             }
 
             @Override
             public void onFailure(String error) {
-
                 authResult.setValue(error);
             }
         });

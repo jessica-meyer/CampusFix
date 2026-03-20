@@ -16,8 +16,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import androidx.core.splashscreen.SplashScreen;
 
 public class MainActivity extends AppCompatActivity {
-
-
     private final String tag = "MainActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -15,7 +15,6 @@ public class FeedViewModel extends ViewModel {
     private final IssueRepository issueRepository;
     private final MutableLiveData<List<IssueModel>> issueList;
     private final MutableLiveData<String> errorMsg;
-
     private List<IssueModel> allIssues;
 
     public FeedViewModel() {
@@ -53,15 +52,31 @@ public class FeedViewModel extends ViewModel {
         );
     }
 
-    public void filterByCategory(String category) {
-        if (category == null || category.equals("All Issues")) {
+    public void filterByCategory(String selectedCategory) {
+        if (selectedCategory == null || selectedCategory.equals("All Issues")) {
+            issueList.setValue(allIssues);
+            return;
+        }
+
+        if (selectedCategory.equals("Open Issues")) {
+            List<IssueModel> filtered = new ArrayList<>();
+            for (IssueModel issue : allIssues) {
+                if ("Not Started".equals(issue.getStatus())) {
+                    filtered.add(issue);
+                }
+            }
+            issueList.setValue(filtered);
+            return;
+        }
+
+        if (selectedCategory.equals("Likes")) {
             issueList.setValue(allIssues);
             return;
         }
 
         List<IssueModel> filtered = new ArrayList<>();
         for (IssueModel issue : allIssues) {
-            if (category.equals(issue.getCategory())) {
+            if (selectedCategory.equals(issue.getCategory())) {
                 filtered.add(issue);
             }
         }
