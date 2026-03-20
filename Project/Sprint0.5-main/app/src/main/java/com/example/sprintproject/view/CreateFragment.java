@@ -16,7 +16,6 @@ import android.widget.Toast;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.viewmodel.CreateViewModel;
-import com.example.sprintproject.viewmodel.MainViewModel;
 
 import java.util.HashMap;
 import java.util.Map;
