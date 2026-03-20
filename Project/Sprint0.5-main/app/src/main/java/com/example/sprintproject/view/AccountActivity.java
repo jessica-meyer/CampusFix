@@ -15,7 +15,7 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodel.AccountViewModel;
 
 public class AccountActivity extends AppCompatActivity {
-    private final String TAG = "accountActivity";
+    private final String tag = "accountActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -25,18 +25,16 @@ public class AccountActivity extends AppCompatActivity {
         Button registerButton = findViewById(R.id.submitButton);
         EditText emailInput = findViewById(R.id.emailInput);
         EditText passwordInput = findViewById(R.id.passwordInput);
+        EditText userNameInput = findViewById(R.id.userNameInput);
         CheckBox adminBox = findViewById(R.id.adminBox);
 
         registerButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString();
             String password = passwordInput.getText().toString();
+            String userName = userNameInput.getText().toString();
             boolean isAdmin = adminBox.isChecked();
 
-            if (!email.isEmpty() && !password.isEmpty()) {
-                viewModel.register(email, password, isAdmin);
-            } else {
-                Toast.makeText(this, "Fields cannot be empty", Toast.LENGTH_SHORT).show();
-            }
+            viewModel.register(email, password, userName, isAdmin);
         });
 
         viewModel.getAuthResult().observe(this, result -> {
@@ -55,31 +53,31 @@ public class AccountActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart(){
+    protected void onStart() {
         super.onStart();
-        Log.d(TAG, "onStart Called");
+        Log.d(tag, "onStart Called");
     }
 
     @Override
-    protected void onResume(){
+    protected void onResume() {
         super.onResume();
-        Log.d(TAG, "onResume Called");
+        Log.d(tag, "onResume Called");
     }
 
     @Override
-    protected void onPause(){
+    protected void onPause() {
         super.onPause();
-        Log.d(TAG, "onPause Called");
+        Log.d(tag, "onPause Called");
     }
     @Override
-    protected void onStop(){
+    protected void onStop() {
         super.onStop();
-        Log.d(TAG, "onStop Called");
+        Log.d(tag, "onStop Called");
     }
 
     @Override
-    protected void onDestroy(){
+    protected void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestroy Called");
+        Log.d(tag, "onDestroy Called");
     }
 }

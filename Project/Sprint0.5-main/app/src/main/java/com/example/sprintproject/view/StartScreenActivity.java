@@ -8,12 +8,11 @@ import android.widget.Button;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.viewmodel.StartScreenViewModel;
 
 import androidx.core.splashscreen.SplashScreen;
 
 public class StartScreenActivity extends AppCompatActivity {
-    private final String TAG = "startScreenActivity";
+    private final String tag = "StartScreenActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
@@ -32,32 +31,32 @@ public class StartScreenActivity extends AppCompatActivity {
         });
     }
     @Override
-    protected void onStart(){
+    protected void onStart() {
         super.onStart();
-        Log.d(TAG, "onStart Called");
+        Log.d(tag, "onStart Called");
     }
 
     @Override
-    protected void onResume(){
+    protected void onResume() {
         super.onResume();
-        Log.d(TAG, "onResume Called");
+        Log.d(tag, "onResume Called");
     }
 
     @Override
-    protected void onPause(){
+    protected void onPause() {
         super.onPause();
-        Log.d(TAG, "onPause Called");
+        Log.d(tag, "onPause Called");
     }
     @Override
-    protected void onStop(){
+    protected void onStop() {
         super.onStop();
-        Log.d(TAG, "onStop Called");
+        Log.d(tag, "onStop Called");
     }
 
     @Override
-    protected void onDestroy(){
+    protected void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestroy Called");
+        Log.d(tag, "onDestroy Called");
     }
 }
 
