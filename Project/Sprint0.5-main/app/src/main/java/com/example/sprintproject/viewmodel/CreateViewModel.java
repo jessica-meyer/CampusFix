@@ -23,6 +23,7 @@ public class CreateViewModel extends ViewModel {
         data.put("status", "Open");
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         data.put("uid", uid);
+        data.put("likes", 0);
 
 
 
