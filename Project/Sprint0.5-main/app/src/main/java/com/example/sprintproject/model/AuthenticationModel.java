@@ -77,14 +77,6 @@ public class AuthenticationModel {
         mAuth.signOut();
     }
 
-    public interface AuthCallback {
-        void onSuccess();
-        void onFailure(String error);
-    }
-    public interface AdminCallback {
-        void onResult(boolean isAdmin);
-
-    }
     public void getAdminStatus(AdminCallback callback) {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
