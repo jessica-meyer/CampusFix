@@ -38,6 +38,10 @@ public class AuthenticationModel {
                             );
 
                             db.child("users").child(user.getUid()).setValue(account);
+
+                            UserAccountModel.setCurrentUser(
+                                    user.getEmail(), password, user.getUid(), userName, isAdmin
+                            );
                         }
                         callback.onSuccess();
                     } else {
@@ -67,6 +71,10 @@ public class AuthenticationModel {
                         );
                     }
                 });
+    }
+
+    public void signOut() {
+        mAuth.signOut();
     }
 
     public void getAdminStatus(AdminCallback callback) {
@@ -101,7 +109,7 @@ public class AuthenticationModel {
                 .addOnSuccessListener(snapshot -> {
                     String email = snapshot.child("email").getValue(String.class);
                     String uid = snapshot.child("uid").getValue(String.class);
-                    String userName = snapshot.child("userName").getValue(String.class);
+                    String userName = snapshot.child("username").getValue(String.class);
                     callback.onResult(email, uid, userName);
                 })
                 .addOnFailureListener(e -> callback.onResult(null, null, null));

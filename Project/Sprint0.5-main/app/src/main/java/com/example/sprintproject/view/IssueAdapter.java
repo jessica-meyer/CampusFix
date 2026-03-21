@@ -3,61 +3,112 @@ package com.example.sprintproject.view;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
+    private List<IssueModel> issueList;
+    private final OnIssueClickListener listener;
 
-    private List<IssueModel> issues = new ArrayList<>();
-
-    public void setIssues(List<IssueModel> newIssues) {
-        issues = newIssues;
-        notifyDataSetChanged();
+    public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener) {
+        this.issueList = issueList;
+        this.listener = listener;
     }
 
-    @NonNull
     @Override
-    public IssueViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public IssueViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_issue, parent, false);
+                    .inflate(R.layout.item_issue, parent, false);
         return new IssueViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull IssueViewHolder holder, int position) {
-        IssueModel issue = issues.get(position);
+    public void onBindViewHolder(IssueViewHolder holder, int position) {
+        IssueModel issue = issueList.get(position);
 
-        holder.title.setText(issue.getTitle());
-        holder.category.setText("Category: " + issue.getCategory());
-        holder.location.setText("Location: " + issue.getLocation());
-        holder.description.setText("Description: " + issue.getDescription());
+        // basic
+        holder.titleText.setText(issue.getTitle());
+        holder.categoryText.setText(issue.getCategory());
+        holder.statusText.setText(issue.getStatus());
+        holder.priorityText.setText(issue.getPriority());
+
+        // expanded
+        holder.creatorText.setText("Creator: " + issue.getCreatorUserName());
+        holder.locationText.setText("Location: " + issue.getLocation());
+        holder.descriptionText.setText("Description: " + issue.getDescription());
+        String time = issue.getTimestamp().toDate().toString();
+        holder.timestampText.setText("Created: " + time);
+
+        String priority = issue.getPriority();
+        if (priority != null) {
+            // set priority color here
+        }
+
+        holder.expandedLayout.setVisibility(View.GONE);
+        holder.isExpanded = false;
+
+        holder.itemView.setOnClickListener(v -> {
+            if (holder.isExpanded) {
+                holder.expandedLayout.setVisibility(View.GONE);
+                holder.isExpanded = false;
+            } else {
+                holder.expandedLayout.setVisibility(View.VISIBLE);
+                holder.isExpanded = true;
+            }
+        });
     }
 
     @Override
     public int getItemCount() {
-        return issues.size();
+        return issueList.size();
     }
 
-    static class IssueViewHolder extends RecyclerView.ViewHolder {
-        TextView title;
-        TextView category;
-        TextView location;
-        TextView description;
+    public void updateList(List<IssueModel> newList) {
+        this.issueList = newList;
+        notifyDataSetChanged();
+    }
 
-        IssueViewHolder(@NonNull View itemView) {
+    public interface OnIssueClickListener {
+        void onIssueClick(IssueModel issue);
+    }
+
+    public static class IssueViewHolder extends RecyclerView.ViewHolder {
+        // basic
+        private final TextView titleText;
+        private final TextView categoryText;
+        private final TextView statusText;
+        private final TextView priorityText;
+
+        // expand
+        private final LinearLayout expandedLayout;
+        private final TextView creatorText;
+        private final TextView timestampText;
+        private final TextView locationText;
+        private final TextView descriptionText;
+
+        private boolean isExpanded;
+
+        public IssueViewHolder(View itemView) {
             super(itemView);
-            title = itemView.findViewById(R.id.tvTitle);
-            category = itemView.findViewById(R.id.tvCategory);
-            location = itemView.findViewById(R.id.tvLocation);
-            description = itemView.findViewById(R.id.tvDescription);
+            titleText = itemView.findViewById(R.id.issueTitle);
+            categoryText = itemView.findViewById(R.id.issueCategory);
+            statusText = itemView.findViewById(R.id.issueStatus);
+            priorityText = itemView.findViewById(R.id.issuePriority);
+
+            expandedLayout = itemView.findViewById(R.id.expandedLayout);
+            creatorText = itemView.findViewById(R.id.issueCreator);
+            timestampText = itemView.findViewById(R.id.issueTimestamp);
+            locationText = itemView.findViewById(R.id.issueLocation);
+            descriptionText = itemView.findViewById(R.id.issueDescription);
+
+            isExpanded = false;
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.example.sprintproject.model;
 
 public class UserAccountModel {
+    private static UserAccountModel userAccountModelInstance;
+
     private String email;
     private String userName;
     private String password;
@@ -16,6 +18,28 @@ public class UserAccountModel {
         this.userId = userId;
         this.userName = userName;
         this.isAdmin = isAdmin;
+    }
+
+    public static synchronized UserAccountModel getInstance() {
+        if (userAccountModelInstance == null) {
+            synchronized (UserAccountModel.class) {
+                if (userAccountModelInstance == null) {
+                    userAccountModelInstance = new UserAccountModel();
+                }
+            }
+        }
+        return userAccountModelInstance;
+    }
+
+    public static void setCurrentUser(String email, String password,
+                                      String userId, String userName,
+                                      boolean isAdmin) {
+        UserAccountModel user = getInstance();
+        user.email = email;
+        user.password = password;
+        user.userId = userId;
+        user.userName = userName;
+        user.isAdmin = isAdmin;
     }
 
     public String getEmail() {

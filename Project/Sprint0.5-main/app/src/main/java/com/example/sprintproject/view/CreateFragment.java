@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.viewmodel.CreateViewModel;
 
 import java.util.HashMap;
@@ -67,8 +68,10 @@ public class CreateFragment extends Fragment {
             issueData.put("description", description);
             issueData.put("status", "Open");
 
-            createViewModel.processSubmission(issueData);
+            String username = UserAccountModel.getInstance().getUsername();
+            issueData.put("creatorUserName", username);
 
+            createViewModel.processSubmission(issueData);
             Toast.makeText(getContext(), "Submitting...", Toast.LENGTH_SHORT).show();
 
             createViewModel.getSubmissionSuccess().observe(getViewLifecycleOwner(), success -> {
@@ -85,5 +88,4 @@ public class CreateFragment extends Fragment {
         });
 
     }
-
 }
