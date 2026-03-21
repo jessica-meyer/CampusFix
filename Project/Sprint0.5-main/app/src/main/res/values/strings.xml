@@ -7,6 +7,7 @@
         <item>Maintenance</item>
         <item>Safety Concern</item>
         <item>Broken Equipment</item>
+        <item>Other</item>
     </string-array>
 
     <string-array name="issuePriorities">
@@ -18,7 +19,6 @@
     <string-array name="filterCategories">
         <item>All Issues</item>
         <item>Open Issues</item>
-        <item>Likes</item>
         <item>Maintenance</item>
         <item>Safety Concern</item>
         <item>Broken Equipment</item>
