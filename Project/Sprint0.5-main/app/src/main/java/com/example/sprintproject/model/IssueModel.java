@@ -26,4 +26,24 @@ public class IssueModel {
     public String getCategory() {
         return category;
     }
+    public String getTitle() {
+        return title;
+    }
+
+
+
+    public String getLocation() {
+        return location;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+    public String getStatus() {
+        return status;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
 }
