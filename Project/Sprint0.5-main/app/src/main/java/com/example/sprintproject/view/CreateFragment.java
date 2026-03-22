@@ -92,6 +92,7 @@ public class CreateFragment extends Fragment {
             issueData.put("priority", priority);
             issueData.put("location", location);
             issueData.put("description", description);
+            issueData.put("status", "Open");
 
             String username = UserAccountModel.getInstance().getUsername();
             issueData.put("creatorUserName", username);
