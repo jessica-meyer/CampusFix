@@ -1,8 +1,11 @@
 package com.example.sprintproject.view;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -11,6 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 
+import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
@@ -45,6 +50,22 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.descriptionText.setText("Description: " + issue.getDescription());
         String time = issue.getTimestamp().toDate().toString();
         holder.timestampText.setText("Created: " + time);
+        String imageUrl = issue.getImageUrl();
+
+        if (imageUrl != null && !imageUrl.isEmpty()) {
+            holder.issueImage.setVisibility(View.VISIBLE);
+            new Thread(() -> {
+                try {
+                    URL url = new URL(imageUrl);
+                    Bitmap bitmap = BitmapFactory.decodeStream(url.openStream());
+                    holder.issueImage.post(() -> holder.issueImage.setImageBitmap(bitmap));
+                } catch (IOException e) {
+                    holder.issueImage.post(() -> holder.issueImage.setVisibility(View.GONE));
+                }
+            }).start();
+        } else {
+            holder.issueImage.setVisibility(View.GONE);
+        }
 
         String priority = issue.getPriority();
         if (priority != null) {
@@ -92,6 +113,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final TextView timestampText;
         private final TextView locationText;
         private final TextView descriptionText;
+        private final ImageView issueImage;
 
         private boolean isExpanded;
 
@@ -107,6 +129,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             timestampText = itemView.findViewById(R.id.issueTimestamp);
             locationText = itemView.findViewById(R.id.issueLocation);
             descriptionText = itemView.findViewById(R.id.issueDescription);
+            issueImage = itemView.findViewById(R.id.issueImage);
 
             isExpanded = false;
         }
