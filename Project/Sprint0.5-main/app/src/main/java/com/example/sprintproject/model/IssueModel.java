@@ -16,6 +16,7 @@ public class IssueModel {
     private String title;
     private String documentId;
     private String creatorUserName;
+    private String imageUrl;
 
     public IssueModel() {
 
@@ -47,6 +48,10 @@ public class IssueModel {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public com.google.firebase.Timestamp getTimestamp() {
