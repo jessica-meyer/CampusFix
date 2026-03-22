@@ -3,6 +3,7 @@ package com.example.sprintproject.view;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -47,8 +48,17 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.timestampText.setText("Created: " + time);
 
         String priority = issue.getPriority();
+        FrameLayout border = holder.itemView.findViewById(R.id.border);
         if (priority != null) {
-            // set priority color here
+            if (priority.equals("Low")) {
+                border.setBackgroundResource(R.drawable.green_border);
+            }
+            if (priority.equals("Medium")) {
+                border.setBackgroundResource(R.drawable.yellow_border);
+            }
+            if (priority.equals("High")) {
+                border.setBackgroundResource(R.drawable.red_border);
+            }
         }
 
         holder.expandedLayout.setVisibility(View.GONE);
