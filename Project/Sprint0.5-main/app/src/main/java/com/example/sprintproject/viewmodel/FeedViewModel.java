@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.model.IssueRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 
@@ -62,6 +63,17 @@ public class FeedViewModel extends ViewModel {
             List<IssueModel> filtered = new ArrayList<>();
             for (IssueModel issue : allIssues) {
                 if ("Not Started".equals(issue.getStatus())) {
+                    filtered.add(issue);
+                }
+            }
+            issueList.setValue(filtered);
+            return;
+        }
+
+        if (selectedCategory.equals("My Issues")) {
+            List<IssueModel> filtered = new ArrayList<>();
+            for (IssueModel issue : allIssues) {
+                if (issue.getCreatorUserName().equals(UserAccountModel.getInstance().getUsername())) {
                     filtered.add(issue);
                 }
             }

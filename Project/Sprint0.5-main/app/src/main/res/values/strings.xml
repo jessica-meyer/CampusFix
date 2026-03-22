@@ -19,6 +19,7 @@
     <string-array name="filterCategories">
         <item>All Issues</item>
         <item>Open Issues</item>
+        <item>My Issues</item>
         <item>Maintenance</item>
         <item>Safety Concern</item>
         <item>Broken Equipment</item>
