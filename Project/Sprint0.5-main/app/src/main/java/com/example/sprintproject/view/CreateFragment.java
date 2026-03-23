@@ -146,7 +146,8 @@ public class CreateFragment extends Fragment {
                             imagePreview.setImageURI(imageUri);
                             imagePreview.setVisibility(View.VISIBLE);
                         } catch (Exception e) {
-                            Toast.makeText(getContext(), "Failed to load image", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), "Failed to load image",
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
