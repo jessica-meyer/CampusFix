@@ -25,4 +25,12 @@
         <item>Broken Equipment</item>
         <item>Other</item>
     </string-array>
+
+    <string-array name="issueStatus">
+        <item>Submitted</item>
+        <item>In Review</item>
+        <item>In Progress</item>
+        <item>Resolved</item>
+        <item>Closed</item>
+    </string-array>
 </resources>

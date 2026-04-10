@@ -49,4 +49,13 @@ public class IssueRepository {
                     }
                 });
     }
+
+    public void updateIssueStatus(String issueId, IssueStatus newStatus,
+                                  OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
+        db.collection("issues")
+                .document(issueId)
+                .update("status", newStatus.getDisplayName())
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
 }
