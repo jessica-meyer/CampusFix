@@ -18,6 +18,10 @@ public class IssueModel {
     private String creatorUserName;
     private String imageUrl;
 
+    private String assignedStaff;
+
+    private String staffUpdate;
+
     public IssueModel() {
 
     }
@@ -56,6 +60,14 @@ public class IssueModel {
 
     public com.google.firebase.Timestamp getTimestamp() {
         return timestamp;
+    }
+
+    public String getAssignedStaff() {
+        return assignedStaff;
+    }
+
+    public String getStaffUpdate() {
+        return staffUpdate;
     }
 
     public void setDocumentId(String documentId) {

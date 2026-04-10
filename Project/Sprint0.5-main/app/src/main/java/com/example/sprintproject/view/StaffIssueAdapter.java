@@ -1,0 +1,79 @@
+package com.example.sprintproject.view;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.sprintproject.R;
+import com.example.sprintproject.model.IssueModel;
+
+import java.util.List;
+
+public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.StaffIssueViewHolder> {
+
+    private List<IssueModel> issueList;
+
+    public StaffIssueAdapter(List<IssueModel> issueList) {
+        this.issueList = issueList;
+    }
+
+    @NonNull
+    @Override
+    public StaffIssueViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_staff_issue, parent, false);
+        return new StaffIssueViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull StaffIssueViewHolder holder, int position) {
+        IssueModel issue = issueList.get(position);
+
+        holder.issueNameText.setText(issue.getTitle());
+
+        String assignedStaff = issue.getAssignedStaff();
+        holder.assignedStaffText.setText(
+                assignedStaff == null || assignedStaff.isEmpty() ? "Unassigned" : assignedStaff
+        );
+
+        String status = issue.getStatus();
+        holder.statusText.setText(
+                status == null || status.isEmpty() ? "Open" : status
+        );
+
+        String staffUpdate = issue.getStaffUpdate();
+        holder.staffUpdatesText.setText(
+                "Staff Updates: " +
+                        ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet." : staffUpdate)
+        );
+    }
+
+    @Override
+    public int getItemCount() {
+        return issueList == null ? 0 : issueList.size();
+    }
+
+    public void updateList(List<IssueModel> newList) {
+        this.issueList = newList;
+        notifyDataSetChanged();
+    }
+
+    static class StaffIssueViewHolder extends RecyclerView.ViewHolder {
+        TextView issueNameText;
+        TextView assignedStaffText;
+        TextView statusText;
+        TextView staffUpdatesText;
+
+        public StaffIssueViewHolder(@NonNull View itemView) {
+            super(itemView);
+            issueNameText = itemView.findViewById(R.id.tvIssueName);
+            assignedStaffText = itemView.findViewById(R.id.tvAssignedStaff);
+            statusText = itemView.findViewById(R.id.tvIssueStatus);
+            staffUpdatesText = itemView.findViewById(R.id.tvStaffUpdates);
+        }
+    }
+}
