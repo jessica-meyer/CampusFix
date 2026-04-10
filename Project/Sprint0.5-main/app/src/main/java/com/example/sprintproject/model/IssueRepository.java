@@ -34,4 +34,19 @@ public class IssueRepository {
                     }
                 });
     }
+
+    public void getIssueUpdates(String issueId, OnSuccessListener<QuerySnapshot> onSuccess,
+                                OnFailureListener onFailure) {
+        db.collection("issues").document(issueId).collection("updates")
+                .orderBy("timestamp", Query.Direction.ASCENDING)
+                .addSnapshotListener((querySnapshot, e) -> {
+                    if (e != null) {
+                        onFailure.onFailure(e);
+                        return;
+                    }
+                    if (querySnapshot != null) {
+                        onSuccess.onSuccess(querySnapshot);
+                    }
+                });
+    }
 }
