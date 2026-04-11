@@ -12,8 +12,11 @@ public class UpdateModel {
     private String content;
     private UpdateType type;
 
-    public UpdateModel() {
-
+    public UpdateModel(String author, String content, UpdateType type) {
+        this.author = author;
+        this.content = content;
+        this.type = type;
+        this.timestamp = com.google.firebase.Timestamp.now();
     }
 
     public String getIssueId() {
