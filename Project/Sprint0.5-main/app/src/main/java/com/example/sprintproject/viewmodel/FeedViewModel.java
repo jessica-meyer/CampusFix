@@ -73,16 +73,12 @@ public class FeedViewModel extends ViewModel {
         if (selectedCategory.equals("My Issues")) {
             List<IssueModel> filtered = new ArrayList<>();
             for (IssueModel issue : allIssues) {
-                if (issue.getCreatorUserName().equals(UserAccountModel.getInstance().getUsername())) {
+                if (issue.getCreatorUserName().equals(
+                        UserAccountModel.getInstance().getUsername())) {
                     filtered.add(issue);
                 }
             }
             issueList.setValue(filtered);
-            return;
-        }
-
-        if (selectedCategory.equals("Likes")) {
-            issueList.setValue(allIssues);
             return;
         }
 
