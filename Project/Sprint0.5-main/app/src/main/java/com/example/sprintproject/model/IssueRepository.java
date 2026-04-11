@@ -6,6 +6,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.example.sprintproject.model.IssueStatus;
 
 import java.util.Map;
 
@@ -75,6 +76,7 @@ public class IssueRepository {
         batch.set(historyRef, historyEntry);
 
         batch.commit().addOnFailureListener(onFailure);
+    }
     public void updateIssueStatus(String issueId, IssueStatus newStatus,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
