@@ -50,6 +50,10 @@ public class IssueModel {
         return description;
     }
 
+    public String getDocumentId() {
+        return documentId;
+    }
+
     public String getImageUrl() {
         return imageUrl;
     }

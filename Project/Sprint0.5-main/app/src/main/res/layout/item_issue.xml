@@ -17,6 +17,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Basic -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -61,6 +62,7 @@
 
         </LinearLayout>
 
+        <!-- Expanded -->
         <LinearLayout
             android:id="@+id/expandedLayout"
             android:layout_width="match_parent"
@@ -105,6 +107,7 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone"/>
 
+            <!-- Updates -->
             <Button
                 android:id="@+id/addUpdateButton"
                 android:layout_width="wrap_content"
@@ -135,10 +138,11 @@
                     android:layout_marginTop="8dp"
                     android:visibility="gone">
 
-                    <Spinner
-                        android:id="@+id/statusSpinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"/>
+                    <Button
+                        android:id="@+id/changeStatusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Change Status"/>
 
                     <EditText
                         android:id="@+id/staffNoteInput"
