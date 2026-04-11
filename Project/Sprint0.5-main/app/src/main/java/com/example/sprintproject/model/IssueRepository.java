@@ -49,4 +49,32 @@ public class IssueRepository {
                     }
                 });
     }
+
+    public void addUpdateToFirestore(String issueId, UpdateModel update) {
+        db.collection("issues").document(issueId)
+                .collection("updates")
+                .add(update);
+    }
+
+    public void changeIssueStatus(String issueId, String newStatus, String staffName, OnFailureListener onFailure) {
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+
+        com.google.firebase.firestore.DocumentReference issueRef =
+                db.collection("issues").document(issueId);
+        batch.update(issueRef, "status", newStatus);
+
+        com.google.firebase.firestore.DocumentReference historyRef =
+                issueRef.collection("updates").document();
+
+        UpdateModel historyEntry = new UpdateModel(
+                staffName,
+                "Status changed to: " + newStatus,
+                UpdateModel.UpdateType.STATUS_CHANGES
+        );
+
+        batch.set(historyRef, historyEntry);
+
+        // 3. Commit both changes at once
+        batch.commit().addOnFailureListener(onFailure);
+    }
 }
