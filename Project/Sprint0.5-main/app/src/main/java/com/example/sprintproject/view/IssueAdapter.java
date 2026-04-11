@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -14,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.model.IssueStatus;
 
 import java.io.IOException;
 import java.net.URL;
@@ -38,11 +40,12 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     @Override
     public void onBindViewHolder(IssueViewHolder holder, int position) {
         IssueModel issue = issueList.get(position);
+        IssueStatus status = IssueStatus.fromDisplayName(issue.getStatus());
 
         // basic
         holder.titleText.setText(issue.getTitle());
         holder.categoryText.setText(issue.getCategory());
-        holder.statusText.setText(issue.getStatus());
+        holder.statusText.setText(status.getDisplayName());
         holder.priorityText.setText(issue.getPriority());
 
         // expanded
@@ -67,6 +70,16 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         } else {
             holder.issueImage.setVisibility(View.GONE);
         }
+
+        holder.updateFormLayout.setVisibility(View.GONE);
+
+        holder.addUpdateButton.setOnClickListener(v -> {
+            if (holder.updateFormLayout.getVisibility() == View.VISIBLE) {
+                holder.updateFormLayout.setVisibility(View.GONE);
+            } else {
+                holder.updateFormLayout.setVisibility(View.VISIBLE);
+            }
+        });
 
         String priority = issue.getPriority();
         FrameLayout border = holder.itemView.findViewById(R.id.border);
@@ -125,6 +138,11 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final TextView descriptionText;
         private final ImageView issueImage;
 
+        // update
+        private final Button addUpdateButton;
+        private final LinearLayout updateFormLayout;
+        private final Button submitUpdateButton;
+
         private boolean isExpanded;
 
         public IssueViewHolder(View itemView) {
@@ -140,6 +158,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             locationText = itemView.findViewById(R.id.issueLocation);
             descriptionText = itemView.findViewById(R.id.issueDescription);
             issueImage = itemView.findViewById(R.id.issueImage);
+
+            addUpdateButton = itemView.findViewById(R.id.addUpdateButton);
+            updateFormLayout = itemView.findViewById(R.id.updateFormLayout);
+            submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
 
             isExpanded = false;
         }
