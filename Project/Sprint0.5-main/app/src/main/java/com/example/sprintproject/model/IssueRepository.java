@@ -75,6 +75,8 @@ public class IssueRepository {
         batch.set(historyRef, historyEntry);
 
         batch.commit().addOnFailureListener(onFailure);
+    }
+
     public void updateIssueStatus(String issueId, IssueStatus newStatus,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
@@ -84,10 +86,10 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
-    public void addUpdate(UpdateModel updateModel, OnSuccessListener<Void> onSucess,
+    public void addUpdate(String issueId,UpdateModel updateModel, OnSuccessListener<Void> onSucess,
                           OnFailureListener onFailure) {
         db.collection("issues")
-                .document(updateModel.getIssueId())
+                .document(issueId)
                 .collection("updates")
                 .document()
                 .set(updateModel)

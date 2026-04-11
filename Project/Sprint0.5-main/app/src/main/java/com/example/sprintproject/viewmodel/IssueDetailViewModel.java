@@ -11,7 +11,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 
 public class IssueDetailViewModel extends ViewModel {
     private final IssueRepository issueRepository;
-    private final MutableLiveData<QuerySnapshot> updateList = new MutableLiveData<QuerySnapshot>();
+    private final MutableLiveData<QuerySnapshot> updateList = new MutableLiveData<>();
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isStaff = new MutableLiveData<>();
 

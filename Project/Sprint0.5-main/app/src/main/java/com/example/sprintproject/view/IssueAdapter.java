@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -81,6 +82,15 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             }
         });
 
+        holder.submitUpdateButton.setOnClickListener(v -> {
+            String commentText = holder.commentInput.getText().toString().trim();
+            if(!commentText.isEmpty()) {
+                listener.onAddUpdate(issue.getDocumentId(), commentText);
+                holder.commentInput.setText("");
+            }
+            holder.updateFormLayout.setVisibility(View.GONE);
+        });
+
         String priority = issue.getPriority();
         FrameLayout border = holder.itemView.findViewById(R.id.border);
         if (priority != null) {
@@ -121,6 +131,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
+
+        void onAddUpdate(String issueId, String content);
+
+        void onStatusChange(String issueId, String newStatus);
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {
@@ -143,6 +157,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final LinearLayout updateFormLayout;
         private final Button submitUpdateButton;
 
+        private final EditText commentInput;
+
         private boolean isExpanded;
 
         public IssueViewHolder(View itemView) {
@@ -162,6 +178,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             addUpdateButton = itemView.findViewById(R.id.addUpdateButton);
             updateFormLayout = itemView.findViewById(R.id.updateFormLayout);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
+            commentInput = itemView.findViewById(R.id.commentInput);
+
 
             isExpanded = false;
         }

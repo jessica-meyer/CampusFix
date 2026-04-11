@@ -6,7 +6,6 @@ public class UpdateModel {
         STATUS_CHANGES,
         STAFF_NOTES
     }
-    private String issueId;
     private String author;
     private com.google.firebase.Timestamp timestamp;
     private String content;
@@ -19,9 +18,6 @@ public class UpdateModel {
         this.timestamp = com.google.firebase.Timestamp.now();
     }
 
-    public String getIssueId() {
-        return issueId;
-    }
     public String getAuthor() {
         return author;
     }

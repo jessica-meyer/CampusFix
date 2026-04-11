@@ -16,9 +16,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.viewmodel.FeedViewModel;
+import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class FeedFragment extends Fragment {
     private FeedViewModel feedViewModel;
@@ -26,6 +30,7 @@ public class FeedFragment extends Fragment {
     private IssueAdapter issueAdapter;
     private Spinner filterSpinner;
     private TextView emptyText;
+    private IssueDetailViewModel detailViewModel;
 
     public FeedFragment() {
 
@@ -51,16 +56,39 @@ public class FeedFragment extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        detailViewModel = new ViewModelProvider(this).get(IssueDetailViewModel.class);
+        detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) Toast.makeText(getContext(), error.toString(), Toast.LENGTH_SHORT).show();
+        });
+
         recyclerView = view.findViewById(R.id.recyclerViewIssues);
         filterSpinner = view.findViewById(R.id.etFilter);
         emptyText = view.findViewById(R.id.emptyText);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        issueAdapter = new IssueAdapter(new ArrayList<>(), issue -> {
-            // Detail feed
+        issueAdapter = new IssueAdapter(new ArrayList<>(), new IssueAdapter.OnIssueClickListener() {
+            @Override
+            public void onIssueClick(IssueModel issue) {
+
+            }
+            @Override
+            public void onAddUpdate(String issueId, String content) {
+                detailViewModel.addComment(issueId, content);
+            }
+
+            @Override
+            public void onStatusChange(String issueId, String newStatus) {
+                detailViewModel.changeStatus(issueId, newStatus);
+            }
         });
         recyclerView.setAdapter(issueAdapter);
+
+        detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {
+            if (updates != null) {
+                issueAdapter.notifyDataSetChanged();
+            }
+        });
 
         setupFilter();
 
