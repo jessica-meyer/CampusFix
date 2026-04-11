@@ -58,4 +58,15 @@ public class IssueRepository {
                 .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
+
+    public void addUpdate(UpdateModel updateModel, OnSuccessListener<Void> onSucess,
+                          OnFailureListener onFailure) {
+        db.collection("issues")
+                .document(updateModel.getIssueId())
+                .collection("updates")
+                .document()
+                .set(updateModel)
+                .addOnSuccessListener(onSucess)
+                .addOnFailureListener(onFailure);
+    }
 }
