@@ -3,10 +3,16 @@ package com.example.sprintproject.view;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import com.example.sprintproject.viewmodel.AnalyticsViewModel;
+
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
 
 import com.example.sprintproject.R;
 
@@ -25,6 +31,8 @@ public class AnalyticsFragment extends Fragment {
     // Rename and change types of parameters
     private String mParam1;
     private String mParam2;
+    private PieChart pieChart;
+    private AnalyticsViewModel viewModel;
 
     public AnalyticsFragment() {
         // Required empty public constructor
@@ -61,6 +69,32 @@ public class AnalyticsFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_analytics, container, false);
+        View view = inflater.inflate(R.layout.fragment_analytics, container, false);
+        pieChart = view.findViewById(R.id.pieChart);
+        viewModel = new ViewModelProvider(this).get(AnalyticsViewModel.class);
+        observeViewModel();
+        viewModel.loadIssues();
+        return view;
+    }
+    private void observeViewModel() {
+        viewModel.getCategoryData().observe(getViewLifecycleOwner(), entries -> {
+            if (entries == null || entries.isEmpty()) {
+                pieChart.clear();
+                pieChart.setNoDataText("No Issues Available");
+                return;
+            }
+            PieDataSet dataSet = new PieDataSet(entries, "Issue Categories");
+            dataSet.setColors(
+                    new int[]{
+                            android.R.color.holo_blue_bright,
+                            android.R.color.holo_red_dark,
+                            android.R.color.holo_green_dark,
+                            android.R.color.holo_purple
+                    }, requireContext()
+            );
+            PieData chart = new PieData(dataSet);
+            pieChart.setData(chart);
+            pieChart.invalidate();
+        });
     }
 }
