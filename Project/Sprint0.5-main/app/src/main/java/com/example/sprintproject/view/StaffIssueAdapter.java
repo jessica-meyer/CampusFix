@@ -13,14 +13,11 @@ import com.example.sprintproject.model.IssueModel;
 
 import java.util.List;
 
-public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.StaffIssueViewHolder> {
+public class StaffIssueAdapter extends
+        RecyclerView.Adapter<StaffIssueAdapter.StaffIssueViewHolder> {
 
     private List<IssueModel> issueList;
     private final OnIssueClickListener listener;
-    public interface OnIssueClickListener {
-        void onIssueClick(IssueModel issue);
-    }
-
 
     public StaffIssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener) {
         this.issueList = issueList;
@@ -53,8 +50,9 @@ public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.St
 
         String staffUpdate = issue.getStaffUpdate();
         holder.staffUpdatesText.setText(
-                "Staff Updates: " +
-                        ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet." : staffUpdate)
+                "Staff Updates: "
+                        + ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet."
+                        : staffUpdate)
         );
 
         holder.itemView.setOnClickListener(v -> {
@@ -74,11 +72,14 @@ public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.St
         notifyDataSetChanged();
     }
 
+    public interface OnIssueClickListener {
+        void onIssueClick(IssueModel issue);
+    }
     static class StaffIssueViewHolder extends RecyclerView.ViewHolder {
-        TextView issueNameText;
-        TextView assignedStaffText;
-        TextView statusText;
-        TextView staffUpdatesText;
+        private final TextView issueNameText;
+        private final TextView assignedStaffText;
+        private final TextView statusText;
+        private final TextView staffUpdatesText;
 
         public StaffIssueViewHolder(@NonNull View itemView) {
             super(itemView);
