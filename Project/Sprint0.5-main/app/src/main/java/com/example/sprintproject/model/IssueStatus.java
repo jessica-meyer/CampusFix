@@ -29,6 +29,26 @@ public enum IssueStatus {
         return SUBMITTED;
     }
 
+    public boolean canTransitionTo(IssueStatus next) {
+        if (next == null) {
+            return false;
+        }
+        switch (this) {
+        case SUBMITTED:
+            return next == IN_REVIEW;
+        case IN_REVIEW:
+            return next == IN_PROGRESS;
+        case IN_PROGRESS:
+            return next == RESOLVED;
+        case RESOLVED:
+            return next == CLOSED;
+        case CLOSED:
+
+        default:
+            return false;
+        }
+    }
+
     public IssueStatus getNext() {
         switch (this) {
         case SUBMITTED:

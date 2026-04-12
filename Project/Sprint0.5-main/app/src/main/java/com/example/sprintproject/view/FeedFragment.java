@@ -57,9 +57,15 @@ public class FeedFragment extends Fragment {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        issueAdapter = new IssueAdapter(new ArrayList<>(), issue -> {
-            // Detail feed
-        });
+        issueAdapter = new IssueAdapter(
+                new ArrayList<>(),
+                issue -> {
+                    // Detail feed
+                },
+                (issueId, comment, staffNote, changeStatus) -> {
+
+                }
+        );
         recyclerView.setAdapter(issueAdapter);
 
         setupFilter();
