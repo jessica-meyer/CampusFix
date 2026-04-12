@@ -107,6 +107,13 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone"/>
 
+            <TextView
+                android:id="@+id/updatesHistoryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:layout_marginTop="4dp"/>
+
             <!-- Updates -->
             <Button
                 android:id="@+id/addUpdateButton"

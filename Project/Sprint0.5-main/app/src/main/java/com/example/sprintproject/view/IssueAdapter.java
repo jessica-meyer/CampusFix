@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
 
 import java.io.IOException;
@@ -61,9 +62,25 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.creatorText.setText("Creator: " + issue.getCreatorUserName());
         holder.locationText.setText("Location: " + issue.getLocation());
         holder.descriptionText.setText("Description: " + issue.getDescription());
-        String time = issue.getTimestamp().toDate().toString();
+        String time = issue.getTimestamp() != null ? issue.getTimestamp().toDate().toString() : "N/A";
         holder.timestampText.setText("Created: " + time);
         String imageUrl = issue.getImageUrl();
+        List<UpdateModel> updates = issue.getUpdates();
+        if(updates != null && !updates.isEmpty()) {
+            StringBuilder builder = new StringBuilder();
+            for(UpdateModel update : updates) {
+                builder.append(update.getType())
+                        .append(" - ")
+                        .append(update.getAuthor())
+                        .append(": ")
+                        .append(update.getContent())
+                        .append("\n");
+            }
+            holder.updatesHistoryText.setText(builder.toString());
+            holder.updatesHistoryText.setVisibility(View.VISIBLE);
+        } else {
+            holder.updatesHistoryText.setText("No updates.");
+        }
 
         // image
         if (imageUrl != null && !imageUrl.isEmpty()) {
@@ -148,25 +165,26 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         if (priority != null) {
             if (priority.equals("Low")) {
                 border.setBackgroundResource(R.drawable.green_border);
-            }
-            if (priority.equals("Medium")) {
+            } else if (priority.equals("Medium")) {
                 border.setBackgroundResource(R.drawable.yellow_border);
-            }
-            if (priority.equals("High")) {
+            } else if (priority.equals("High")) {
                 border.setBackgroundResource(R.drawable.red_border);
             }
         }
 
-        holder.expandedLayout.setVisibility(View.GONE);
-        holder.isExpanded = false;
+        // Apply expanded state from data model
+        holder.expandedLayout.setVisibility(issue.isExpanded() ? View.VISIBLE : View.GONE);
 
         holder.itemView.setOnClickListener(v -> {
-            if (holder.isExpanded) {
-                holder.expandedLayout.setVisibility(View.GONE);
-                holder.isExpanded = false;
-            } else {
-                holder.expandedLayout.setVisibility(View.VISIBLE);
-                holder.isExpanded = true;
+            // Toggle expanded state in data model
+            boolean nextExpanded = !issue.isExpanded();
+            issue.setExpanded(nextExpanded);
+            
+            // Apply visibility immediately
+            holder.expandedLayout.setVisibility(nextExpanded ? View.VISIBLE : View.GONE);
+            
+            if (nextExpanded) {
+                listener.onIssueClick(issue);
             }
         });
     }
@@ -191,6 +209,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
+
+        void onAddUpdate(String issueId, String content);
+
+        void onStatusChange(String issueId, String newStatus);
     }
 
     public interface OnSubmitUpdateListener {
@@ -220,8 +242,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final Button changeStatusButton;
         private final EditText staffNoteInput;
         private final Button submitUpdateButton;
-
-        private boolean isExpanded;
+        private final EditText commentInput;
+        private final TextView updatesHistoryText;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -244,8 +266,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             changeStatusButton = itemView.findViewById(R.id.changeStatusButton);
             staffNoteInput = itemView.findViewById(R.id.staffNoteInput);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
-
-            isExpanded = false;
+            commentInput = itemView.findViewById(R.id.commentInput);
+            updatesHistoryText = itemView.findViewById(R.id.updatesHistoryText);
         }
     }
 }
