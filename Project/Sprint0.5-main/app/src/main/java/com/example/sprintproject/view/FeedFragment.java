@@ -57,9 +57,15 @@ public class FeedFragment extends Fragment {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        issueAdapter = new IssueAdapter(new ArrayList<>(), issue -> {
-            // Detail feed
-        });
+        issueAdapter = new IssueAdapter(
+                new ArrayList<>(),
+                issue -> {
+                    // Detail feed
+                },
+                (issue, comment, staffNote, changeStatus) -> {
+                    feedViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+                }
+        );
         recyclerView.setAdapter(issueAdapter);
 
         setupFilter();
@@ -78,6 +84,12 @@ public class FeedFragment extends Fragment {
         feedViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
             if (error != null) {
                 Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        feedViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
+            if (result != null) {
+                Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
             }
         });
 

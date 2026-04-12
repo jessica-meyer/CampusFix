@@ -70,30 +70,37 @@ public class IssueRepository {
         UpdateModel historyEntry = new UpdateModel(
                 staffName,
                 "Status changed to: " + newStatus,
-                UpdateModel.UpdateType.STATUS_CHANGES
+                UpdateModel.UpdateType.STATUS_CHANGE
         );
 
         batch.set(historyRef, historyEntry);
 
         batch.commit().addOnFailureListener(onFailure);
     }
-    public void updateIssueStatus(String issueId, IssueStatus newStatus,
+    public void updateIssueStatus(String issueId, IssueStatus newStatus, String author,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
                 .document(issueId)
                 .update("status", newStatus.getDisplayName())
-                .addOnSuccessListener(onSuccess)
+                .addOnSuccessListener(unused -> {
+                    UpdateModel statusChange = new UpdateModel(
+                            author,
+                            "Status changed to " + newStatus.getDisplayName(),
+                            UpdateModel.UpdateType.STATUS_CHANGE
+                    );
+                    addUpdate(issueId, statusChange, onSuccess, onFailure);
+                })
                 .addOnFailureListener(onFailure);
     }
 
-    public void addUpdate(UpdateModel updateModel, OnSuccessListener<Void> onSucess,
-                          OnFailureListener onFailure) {
+    public void addUpdate(String issueId, UpdateModel updateModel,
+                          OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
-                .document(updateModel.getIssueId())
+                .document(issueId)
                 .collection("updates")
                 .document()
                 .set(updateModel)
-                .addOnSuccessListener(onSucess)
+                .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
 }

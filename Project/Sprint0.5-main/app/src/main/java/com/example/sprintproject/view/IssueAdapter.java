@@ -2,10 +2,12 @@ package com.example.sprintproject.view;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -16,18 +18,25 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UserAccountModel;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
     private List<IssueModel> issueList;
     private final OnIssueClickListener listener;
+    private final OnSubmitUpdateListener submitListener;
+    private final Map<String, Boolean> statusChangeSelectionMap = new HashMap<>();
 
-    public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener) {
+    public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
+                        OnSubmitUpdateListener submitListener) {
         this.issueList = issueList;
         this.listener = listener;
+        this.submitListener = submitListener;
     }
 
     @Override
@@ -56,6 +65,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.timestampText.setText("Created: " + time);
         String imageUrl = issue.getImageUrl();
 
+        // image
         if (imageUrl != null && !imageUrl.isEmpty()) {
             holder.issueImage.setVisibility(View.VISIBLE);
             new Thread(() -> {
@@ -71,7 +81,35 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             holder.issueImage.setVisibility(View.GONE);
         }
 
+        // Update
         holder.updateFormLayout.setVisibility(View.GONE);
+
+        boolean isStaff = UserAccountModel.getInstance().isAdmin();
+        holder.staffOnlyLayout.setVisibility(isStaff ? View.VISIBLE : View.GONE);
+
+        // Change Status
+        if (isStaff) {
+            IssueStatus nextStatus = status.getNext();
+
+            if (nextStatus != null) {
+                holder.changeStatusButton.setText(
+                        "Change Status to " + nextStatus.getDisplayName());
+                holder.changeStatusButton.setVisibility(View.VISIBLE);
+
+                String issueId = issue.getDocumentId();
+                boolean isSelected = Boolean.TRUE.equals(
+                        statusChangeSelectionMap.get(issueId));
+                applyChangeStatusButtonColor(holder.changeStatusButton, isSelected);
+
+                holder.changeStatusButton.setOnClickListener(v -> {
+                    boolean newState = !Boolean.TRUE.equals(statusChangeSelectionMap.get(issueId));
+                    statusChangeSelectionMap.put(issueId, newState);
+                    applyChangeStatusButtonColor(holder.changeStatusButton, newState);
+                });
+            } else {
+                holder.changeStatusButton.setVisibility(View.GONE);
+            }
+        }
 
         holder.addUpdateButton.setOnClickListener(v -> {
             if (holder.updateFormLayout.getVisibility() == View.VISIBLE) {
@@ -79,6 +117,30 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             } else {
                 holder.updateFormLayout.setVisibility(View.VISIBLE);
             }
+        });
+
+        // Submit update button
+        holder.submitUpdateButton.setOnClickListener(v -> {
+            String issueId = issue.getDocumentId();
+            String comment = holder.commentInput.getText().toString().trim();
+            String staffNote = "";
+            boolean changeStatus = false;
+
+            if (isStaff) {
+                staffNote = holder.staffNoteInput.getText().toString().trim();
+                changeStatus = Boolean.TRUE.equals(
+                        statusChangeSelectionMap.get(issueId));
+            }
+
+            submitListener.onSubmitUpdate(issue, comment, staffNote, changeStatus);
+
+            holder.commentInput.setText("");
+            if (isStaff) {
+                holder.staffNoteInput.setText("");
+                statusChangeSelectionMap.remove(issueId);
+                applyChangeStatusButtonColor(holder.changeStatusButton, false);
+            }
+            holder.updateFormLayout.setVisibility(View.GONE);
         });
 
         String priority = issue.getPriority();
@@ -109,6 +171,14 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         });
     }
 
+    private void applyChangeStatusButtonColor(Button button, boolean selected) {
+        if (selected) {
+            button.setBackgroundColor(Color.parseColor("#8da450"));
+        } else {
+            button.setBackgroundColor(Color.parseColor("#6750a4"));
+        }
+    }
+
     @Override
     public int getItemCount() {
         return issueList.size();
@@ -121,6 +191,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
+    }
+
+    public interface OnSubmitUpdateListener {
+        void onSubmitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus);
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {
@@ -141,6 +215,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         // update
         private final Button addUpdateButton;
         private final LinearLayout updateFormLayout;
+        private final EditText commentInput;
+        private final LinearLayout staffOnlyLayout;
+        private final Button changeStatusButton;
+        private final EditText staffNoteInput;
         private final Button submitUpdateButton;
 
         private boolean isExpanded;
@@ -161,6 +239,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
             addUpdateButton = itemView.findViewById(R.id.addUpdateButton);
             updateFormLayout = itemView.findViewById(R.id.updateFormLayout);
+            commentInput = itemView.findViewById(R.id.commentInput);
+            staffOnlyLayout = itemView.findViewById(R.id.staffOnlyLayout);
+            changeStatusButton = itemView.findViewById(R.id.changeStatusButton);
+            staffNoteInput = itemView.findViewById(R.id.staffNoteInput);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
 
             isExpanded = false;
