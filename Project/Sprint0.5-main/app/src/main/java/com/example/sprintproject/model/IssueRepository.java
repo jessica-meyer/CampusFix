@@ -6,6 +6,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.example.sprintproject.model.IssueStatus;
 
 import java.util.Map;
 
@@ -78,24 +79,30 @@ public class IssueRepository {
 
         batch.commit().addOnFailureListener(onFailure);
     }
-
-    public void updateIssueStatus(String issueId, IssueStatus newStatus,
+    public void updateIssueStatus(String issueId, IssueStatus newStatus, String author,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
                 .document(issueId)
                 .update("status", newStatus.getDisplayName())
-                .addOnSuccessListener(onSuccess)
+                .addOnSuccessListener(unused -> {
+                    UpdateModel statusChange = new UpdateModel(
+                            author,
+                            "Status changed to " + newStatus.getDisplayName(),
+                            UpdateModel.UpdateType.STATUS_CHANGE
+                    );
+                    addUpdate(issueId, statusChange, onSuccess, onFailure);
+                })
                 .addOnFailureListener(onFailure);
     }
 
-    public void addUpdate(String issueId,UpdateModel updateModel, OnSuccessListener<Void> onSucess,
-                          OnFailureListener onFailure) {
+    public void addUpdate(String issueId, UpdateModel updateModel,
+                          OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
                 .document(issueId)
                 .collection("updates")
                 .document()
                 .set(updateModel)
-                .addOnSuccessListener(onSucess)
+                .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
 }

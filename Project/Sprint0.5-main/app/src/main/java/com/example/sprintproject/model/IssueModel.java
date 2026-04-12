@@ -25,6 +25,10 @@ public class IssueModel {
     @Exclude
     private boolean isExpanded = false;
 
+    private String assignedStaff;
+
+    private String staffUpdate;
+
     public IssueModel() {
     }
 
@@ -56,12 +60,24 @@ public class IssueModel {
         return description;
     }
 
+    public String getDocumentId() {
+        return documentId;
+    }
+
     public String getImageUrl() {
         return imageUrl;
     }
 
     public com.google.firebase.Timestamp getTimestamp() {
         return timestamp;
+    }
+
+    public String getAssignedStaff() {
+        return assignedStaff;
+    }
+
+    public String getStaffUpdate() {
+        return staffUpdate;
     }
 
     public void setDocumentId(String documentId) {

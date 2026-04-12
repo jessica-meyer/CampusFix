@@ -5,9 +5,12 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.model.IssueRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.auth.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +20,7 @@ public class FeedViewModel extends ViewModel {
     private final MutableLiveData<List<IssueModel>> issueList;
     private final MutableLiveData<String> errorMsg;
     private List<IssueModel> allIssues;
+    private  final MutableLiveData<String> submitResults = new MutableLiveData<>();
 
     public FeedViewModel() {
         issueRepository = new IssueRepository();
@@ -27,6 +31,10 @@ public class FeedViewModel extends ViewModel {
 
     public LiveData<List<IssueModel>> getIssueList() {
         return issueList;
+    }
+
+    public LiveData<String> getSubmitResults() {
+        return submitResults;
     }
 
     public LiveData<String> getErrorMessage() {
@@ -89,5 +97,48 @@ public class FeedViewModel extends ViewModel {
             }
         }
         issueList.setValue(filtered);
+    }
+
+    public void submitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
+        UserAccountModel user = UserAccountModel.getInstance();
+        String issueId = issue.getDocumentId();
+
+        boolean hasAnyAction = false;
+
+        if (!comment.isEmpty()) {
+            UpdateModel commentUpdate = new UpdateModel(user.getUsername(), comment, UpdateModel.UpdateType.COMMENT);
+            issueRepository.addUpdate(issueId, commentUpdate,
+                    unused -> { },
+                    e -> submitResults.setValue("Failed to add comment: " + e.getMessage())
+            );
+            hasAnyAction = true;
+        }
+
+        if (user.isAdmin() && !staffNote.isEmpty()) {
+            UpdateModel noteUpdate = new UpdateModel(user.getUsername(), staffNote, UpdateModel.UpdateType.STAFF_NOTE);
+            issueRepository.addUpdate(issueId, noteUpdate,
+                    unused -> { },
+                    e -> submitResults.setValue("Failed to add staff note: " + e.getMessage())
+            );
+            hasAnyAction = true;
+        }
+
+        if (user.isAdmin() && changeStatus) {
+            IssueStatus current = IssueStatus.fromDisplayName(issue.getStatus());
+            IssueStatus next = current.getNext();
+            if (next != null && current.canTransitionTo(next)) {
+                issueRepository.updateIssueStatus(issueId, next, user.getUsername(),
+                        unused -> { },
+                        e -> submitResults.setValue("Failed to change status: " + e.getMessage())
+                );
+                hasAnyAction = true;
+            }
+        }
+
+        if (hasAnyAction) {
+            submitResults.setValue("Update submitted");
+        } else {
+            submitResults.setValue("Nothing to submit");
+        }
     }
 }

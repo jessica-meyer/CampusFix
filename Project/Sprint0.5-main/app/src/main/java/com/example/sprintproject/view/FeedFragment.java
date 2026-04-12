@@ -121,6 +121,12 @@ public class FeedFragment extends Fragment {
             }
         });
 
+        feedViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
+            if (result != null) {
+                Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
+            }
+        });
+
         feedViewModel.loadIssues();
     }
 
