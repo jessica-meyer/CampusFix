@@ -12,7 +12,8 @@ import java.util.List;
 
 public class StaffViewModel extends ViewModel {
     private final StaffModel staffModel;
-    private final MutableLiveData<List<IssueModel>> issueList = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<IssueModel>> issueList = new MutableLiveData<>(
+            new ArrayList<>());
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
 
     public StaffViewModel() {

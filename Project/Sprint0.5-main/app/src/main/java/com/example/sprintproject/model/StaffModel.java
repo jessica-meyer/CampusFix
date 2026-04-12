@@ -8,15 +8,9 @@ import java.util.List;
 public class StaffModel {
     private final IssueRepository issueRepository;
 
-    public interface OnIssuesChangedListener {
-        void onSuccess(List<IssueModel> issues);
-        void onFailure(Exception e);
-    }
-
     public StaffModel() {
         issueRepository = new IssueRepository();
     }
-
     public void startListeningForIssues(OnIssuesChangedListener listener) {
         issueRepository.listenForIssues((querySnapshot, error) -> {
             if (error != null) {
@@ -41,4 +35,10 @@ public class StaffModel {
     public void stopListeningForIssues() {
         issueRepository.removeIssuesListener();
     }
+
+    public interface OnIssuesChangedListener {
+        void onSuccess(List<IssueModel> issues);
+        void onFailure(Exception e);
+    }
+
 }

@@ -15,12 +15,12 @@ import java.util.List;
 
 public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.StaffIssueViewHolder> {
 
+    private List<IssueModel> issueList;
+    private final OnIssueClickListener listener;
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
     }
 
-    private List<IssueModel> issueList;
-    private final OnIssueClickListener listener;
 
     public StaffIssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener) {
         this.issueList = issueList;

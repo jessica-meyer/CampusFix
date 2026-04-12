@@ -136,54 +136,53 @@ public class IssueRepository {
                 .continueWith(task -> null);
     }
 
-    public void applyStaffUpdate(String issueId,
-                                 String oldStatus,
-                                 String newStatus,
-                                 String assignedStaff,
-                                 String staffUpdate,
-                                 String author,
+    public void applyStaffUpdate(StaffUpdateRequest request,
                                  OnSuccessListener<Void> onSuccess,
                                  OnFailureListener onFailure) {
 
-        String trimmedAssignedStaff = assignedStaff == null ? "" : assignedStaff.trim();
-        String trimmedStaffUpdate = staffUpdate == null ? "" : staffUpdate.trim();
+        String trimmedAssignedStaff = request.getAssignedStaff() == null
+                ? "" : request.getAssignedStaff().trim();
+        String trimmedStaffUpdate = request.getStaffUpdate() == null
+                ? "" : request.getStaffUpdate().trim();
 
         Map<String, Object> issueFields = new HashMap<>();
-        issueFields.put("status", newStatus);
+        issueFields.put("status", request.getNewStatus());
         issueFields.put("assignedStaff", trimmedAssignedStaff);
         issueFields.put("staffUpdate", trimmedStaffUpdate);
 
         db.collection("issues")
-                .document(issueId)
+                .document(request.getIssueId())
                 .update(issueFields)
                 .addOnSuccessListener(unused -> {
                     List<Task<?>> tasks = new ArrayList<>();
 
-                    if (oldStatus != null && !oldStatus.equals(newStatus)) {
+                    if (request.getOldStatus() != null
+                            && !request.getOldStatus().equals(request.getNewStatus())) {
                         UpdateModel statusChange = new UpdateModel(
-                                author,
-                                "Status changed from " + oldStatus + " to " + newStatus,
+                                request.getAuthor(),
+                                "Status changed from " + request.getOldStatus()
+                                        + " to " + request.getNewStatus(),
                                 UpdateModel.UpdateType.STATUS_CHANGE
                         );
-                        tasks.add(addUpdateTask(issueId, statusChange));
+                        tasks.add(addUpdateTask(request.getIssueId(), statusChange));
                     }
 
                     if (!trimmedAssignedStaff.isEmpty()) {
                         UpdateModel assignmentNote = new UpdateModel(
-                                author,
+                                request.getAuthor(),
                                 "Assigned staff changed to " + trimmedAssignedStaff,
                                 UpdateModel.UpdateType.STAFF_NOTE
                         );
-                        tasks.add(addUpdateTask(issueId, assignmentNote));
+                        tasks.add(addUpdateTask(request.getIssueId(), assignmentNote));
                     }
 
                     if (!trimmedStaffUpdate.isEmpty()) {
                         UpdateModel note = new UpdateModel(
-                                author,
+                                request.getAuthor(),
                                 trimmedStaffUpdate,
                                 UpdateModel.UpdateType.STAFF_NOTE
                         );
-                        tasks.add(addUpdateTask(issueId, note));
+                        tasks.add(addUpdateTask(request.getIssueId(), note));
                     }
 
                     if (tasks.isEmpty()) {
@@ -196,5 +195,42 @@ public class IssueRepository {
                             .addOnFailureListener(onFailure);
                 })
                 .addOnFailureListener(onFailure);
+    }
+    public static class StaffUpdateRequest {
+        private final String issueId;
+        private final String oldStatus;
+        private final String newStatus;
+        private final String assignedStaff;
+        private final String staffUpdate;
+        private final String author;
+
+        public StaffUpdateRequest(String issueId, String oldStatus, String newStatus,
+                                  String assignedStaff, String staffUpdate, String author) {
+            this.issueId = issueId;
+            this.oldStatus = oldStatus;
+            this.newStatus = newStatus;
+            this.assignedStaff = assignedStaff;
+            this.staffUpdate = staffUpdate;
+            this.author = author;
+        }
+
+        public String getIssueId() {
+            return issueId;
+        }
+        public String getOldStatus() {
+            return oldStatus;
+        }
+        public String getNewStatus() {
+            return newStatus;
+        }
+        public String getAssignedStaff() {
+            return assignedStaff;
+        }
+        public String getStaffUpdate() {
+            return staffUpdate;
+        }
+        public String getAuthor() {
+            return author;
+        }
     }
 }
