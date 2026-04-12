@@ -8,7 +8,7 @@ import java.util.List;
 public class StaffModel {
     private final IssueRepository issueRepository;
 
-    public interface OnIssuesLoadedListener {
+    public interface OnIssuesChangedListener {
         void onSuccess(List<IssueModel> issues);
         void onFailure(Exception e);
     }
@@ -17,20 +17,28 @@ public class StaffModel {
         issueRepository = new IssueRepository();
     }
 
-    public void getAllIssues(OnIssuesLoadedListener listener) {
-        issueRepository.getIssues(
-                querySnapshot -> {
-                    List<IssueModel> issues = new ArrayList<>();
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        IssueModel issue = doc.toObject(IssueModel.class);
-                        if (issue != null) {
-                            issue.setDocumentId(doc.getId());
-                            issues.add(issue);
-                        }
+    public void startListeningForIssues(OnIssuesChangedListener listener) {
+        issueRepository.listenForIssues((querySnapshot, error) -> {
+            if (error != null) {
+                listener.onFailure(error);
+                return;
+            }
+
+            List<IssueModel> issues = new ArrayList<>();
+            if (querySnapshot != null) {
+                for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                    IssueModel issue = doc.toObject(IssueModel.class);
+                    if (issue != null) {
+                        issue.setDocumentId(doc.getId());
+                        issues.add(issue);
                     }
-                    listener.onSuccess(issues);
-                },
-                listener::onFailure
-        );
+                }
+            }
+            listener.onSuccess(issues);
+        });
+    }
+
+    public void stopListeningForIssues() {
+        issueRepository.removeIssuesListener();
     }
 }

@@ -7,11 +7,40 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UpdateModel;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.QuerySnapshot;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import java.util.Map;
 
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+    private ListenerRegistration issuesListener;
+
+    public void listenForIssues(EventListener<QuerySnapshot> listener) {
+        removeIssuesListener();
+        issuesListener = db.collection("issues")
+                .addSnapshotListener(listener);
+    }
+
+    public void removeIssuesListener() {
+        if (issuesListener != null) {
+            issuesListener.remove();
+            issuesListener = null;
+        }
+    }
 
     public void addIssueToFirestore(Map<String, Object> issueData,
                                     OnCompleteListener<Void> listener) {
@@ -103,6 +132,76 @@ public class IssueRepository {
                 .document()
                 .set(updateModel)
                 .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    private Task<Void> addUpdateTask(String issueId, UpdateModel update) {
+        return db.collection("issues")
+                .document(issueId)
+                .collection("updates")
+                .add(update)
+                .continueWith(task -> null);
+    }
+
+    public void applyStaffUpdate(String issueId,
+                                 String oldStatus,
+                                 String newStatus,
+                                 String assignedStaff,
+                                 String staffUpdate,
+                                 String author,
+                                 OnSuccessListener<Void> onSuccess,
+                                 OnFailureListener onFailure) {
+
+        String trimmedAssignedStaff = assignedStaff == null ? "" : assignedStaff.trim();
+        String trimmedStaffUpdate = staffUpdate == null ? "" : staffUpdate.trim();
+
+        Map<String, Object> issueFields = new HashMap<>();
+        issueFields.put("status", newStatus);
+        issueFields.put("assignedStaff", trimmedAssignedStaff);
+        issueFields.put("staffUpdate", trimmedStaffUpdate);
+
+        db.collection("issues")
+                .document(issueId)
+                .update(issueFields)
+                .addOnSuccessListener(unused -> {
+                    List<Task<?>> tasks = new ArrayList<>();
+
+                    if (oldStatus != null && !oldStatus.equals(newStatus)) {
+                        UpdateModel statusChange = new UpdateModel(
+                                author,
+                                "Status changed from " + oldStatus + " to " + newStatus,
+                                UpdateModel.UpdateType.STATUS_CHANGE
+                        );
+                        tasks.add(addUpdateTask(issueId, statusChange));
+                    }
+
+                    if (!trimmedAssignedStaff.isEmpty()) {
+                        UpdateModel assignmentNote = new UpdateModel(
+                                author,
+                                "Assigned staff changed to " + trimmedAssignedStaff,
+                                UpdateModel.UpdateType.STAFF_NOTE
+                        );
+                        tasks.add(addUpdateTask(issueId, assignmentNote));
+                    }
+
+                    if (!trimmedStaffUpdate.isEmpty()) {
+                        UpdateModel note = new UpdateModel(
+                                author,
+                                trimmedStaffUpdate,
+                                UpdateModel.UpdateType.STAFF_NOTE
+                        );
+                        tasks.add(addUpdateTask(issueId, note));
+                    }
+
+                    if (tasks.isEmpty()) {
+                        onSuccess.onSuccess(null);
+                        return;
+                    }
+
+                    Tasks.whenAllComplete(tasks)
+                            .addOnSuccessListener(results -> onSuccess.onSuccess(null))
+                            .addOnFailureListener(onFailure);
+                })
                 .addOnFailureListener(onFailure);
     }
 }

@@ -15,10 +15,16 @@ import java.util.List;
 
 public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.StaffIssueViewHolder> {
 
-    private List<IssueModel> issueList;
+    public interface OnIssueClickListener {
+        void onIssueClick(IssueModel issue);
+    }
 
-    public StaffIssueAdapter(List<IssueModel> issueList) {
+    private List<IssueModel> issueList;
+    private final OnIssueClickListener listener;
+
+    public StaffIssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener) {
         this.issueList = issueList;
+        this.listener = listener;
     }
 
     @NonNull
@@ -50,6 +56,12 @@ public class StaffIssueAdapter extends RecyclerView.Adapter<StaffIssueAdapter.St
                 "Staff Updates: " +
                         ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet." : staffUpdate)
         );
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onIssueClick(issue);
+            }
+        });
     }
 
     @Override
