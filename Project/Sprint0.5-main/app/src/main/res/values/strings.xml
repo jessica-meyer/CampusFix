@@ -26,18 +26,18 @@
         <item>Other</item>
     </string-array>
 
-<<<<<<< HEAD
+
     <string-array name="issueStatus">
         <item>Submitted</item>
         <item>In Review</item>
         <item>In Progress</item>
         <item>Resolved</item>
         <item>Closed</item>
-=======
+    </string-array>
     <string-array name="sortOptions">
         <item>Most recent</item>
         <item>Highest priority</item>
         <item>Most recently updated</item>
->>>>>>> 93026a8 (Made the filter more specific)
+
     </string-array>
 </resources>
