@@ -1,35 +1,30 @@
 package com.example.sprintproject.model;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class RegValidator {
 
-    public static String getValidationError(String email, String password) {
-        List<ValidationRule> emailRules = new ArrayList<>();
-        emailRules.add(new NotNullRule("Email is null. Please write your correct email."));
-        emailRules.add(new NotEmptyRule("Email is empty. Please write your correct email."));
-        emailRules.add(new NoWhitespaceRule("Email has a whitespace. "
-                + "Please write your correct email."));
+    private final List<ValidationStrategy> strategies;
 
-        String emailError = validate(email, emailRules);
+    private RegValidator(List<ValidationStrategy> strategies) {
+        this.strategies = strategies;
+    }
+
+    public static String getValidationError(String email, String password) {
+        RegValidator emailValidator = new RegValidator(buildEmailStrategies());
+        String emailError = emailValidator.validate(email);
         if (emailError != null) {
             return emailError;
         }
 
-        List<ValidationRule> passwordRules = new ArrayList<>();
-        passwordRules.add(new NotNullRule("Password is null. "
-                + "Please write your correct password."));
-        passwordRules.add(new NotEmptyRule("Password is empty. "
-                + "Please write your correct password."));
-        passwordRules.add(new NoWhitespaceRule("Password has a whitespace. "
-                + "Please write your correct password."));
-
-        return validate(password, passwordRules);
+        RegValidator passwordValidator = new RegValidator(buildPasswordStrategies());
+        return passwordValidator.validate(password);
     }
 
-    private static String validate(String value, List<ValidationRule> rules) {
-        for (ValidationRule rule : rules) {
-            String error = rule.validate(value);
+    private String validate(String value) {
+        for (ValidationStrategy strategy : strategies) {
+            String error = strategy.validate(value);
             if (error != null) {
                 return error;
             }
@@ -37,46 +32,74 @@ public class RegValidator {
         return null;
     }
 
-    interface ValidationRule {
+    private static List<ValidationStrategy> buildEmailStrategies() {
+        List<ValidationStrategy> emailStrategies = new ArrayList<>();
+        emailStrategies.add(new NotNullStrategy("Email"));
+        emailStrategies.add(new NotEmptyStrategy("Email"));
+        emailStrategies.add(new NoWhitespaceStrategy("Email"));
+        return emailStrategies;
+    }
+
+    private static List<ValidationStrategy> buildPasswordStrategies() {
+        List<ValidationStrategy> passwordStrategies = new ArrayList<>();
+        passwordStrategies.add(new NotNullStrategy("Password"));
+        passwordStrategies.add(new NotEmptyStrategy("Password"));
+        passwordStrategies.add(new NoWhitespaceStrategy("Password"));
+        return passwordStrategies;
+    }
+
+    interface ValidationStrategy {
         String validate(String value);
     }
 
-    static class NotNullRule implements ValidationRule {
-        private final String message;
+    static class NotNullStrategy implements ValidationStrategy {
+        private final String fieldName;
 
-        NotNullRule(String message) {
-            this.message = message;
+        NotNullStrategy(String fieldName) {
+            this.fieldName = fieldName;
         }
 
         @Override
         public String validate(String value) {
-            return value == null ? message : null;
+            if (value == null) {
+                return fieldName + " is null. Please write your correct "
+                        + fieldName.toLowerCase() + ".";
+            }
+            return null;
         }
     }
 
-    static class NotEmptyRule implements ValidationRule {
-        private final String message;
+    static class NotEmptyStrategy implements ValidationStrategy {
+        private final String fieldName;
 
-        NotEmptyRule(String message) {
-            this.message = message;
+        NotEmptyStrategy(String fieldName) {
+            this.fieldName = fieldName;
         }
 
         @Override
         public String validate(String value) {
-            return value != null && value.isEmpty() ? message : null;
+            if (value != null && value.isEmpty()) {
+                return fieldName + " is empty. Please write your correct "
+                        + fieldName.toLowerCase() + ".";
+            }
+            return null;
         }
     }
 
-    static class NoWhitespaceRule implements ValidationRule {
-        private final String message;
+    static class NoWhitespaceStrategy implements ValidationStrategy {
+        private final String fieldName;
 
-        NoWhitespaceRule(String message) {
-            this.message = message;
+        NoWhitespaceStrategy(String fieldName) {
+            this.fieldName = fieldName;
         }
 
         @Override
         public String validate(String value) {
-            return value != null && value.contains(" ") ? message : null;
+            if (value != null && value.contains(" ")) {
+                return fieldName + " has a whitespace. Please write your correct "
+                        + fieldName.toLowerCase() + ".";
+            }
+            return null;
         }
     }
 }
