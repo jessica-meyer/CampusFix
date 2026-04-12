@@ -37,7 +37,9 @@ public class IssueRepository {
 
     public void getIssueUpdates(String issueId, OnSuccessListener<QuerySnapshot> onSuccess,
                                 OnFailureListener onFailure) {
-        db.collection("issues").document(issueId).collection("updates")
+        db.collection("issues")
+                .document(issueId)
+                .collection("updates")
                 .orderBy("timestamp", Query.Direction.ASCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
@@ -69,7 +71,7 @@ public class IssueRepository {
         UpdateModel historyEntry = new UpdateModel(
                 staffName,
                 "Status changed to: " + newStatus,
-                UpdateModel.UpdateType.STATUS_CHANGES
+                UpdateModel.UpdateType.STATUS_CHANGE
         );
 
         batch.set(historyRef, historyEntry);

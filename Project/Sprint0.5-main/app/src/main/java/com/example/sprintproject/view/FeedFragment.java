@@ -31,6 +31,8 @@ public class FeedFragment extends Fragment {
     private Spinner filterSpinner;
     private TextView emptyText;
     private IssueDetailViewModel detailViewModel;
+    private String expandedIssueId = "";
+    private List<IssueModel> issueList = new ArrayList<>();
 
     public FeedFragment() {
 
@@ -57,9 +59,6 @@ public class FeedFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         detailViewModel = new ViewModelProvider(this).get(IssueDetailViewModel.class);
-        detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), error -> {
-            if (error != null) Toast.makeText(getContext(), error.toString(), Toast.LENGTH_SHORT).show();
-        });
 
         recyclerView = view.findViewById(R.id.recyclerViewIssues);
         filterSpinner = view.findViewById(R.id.etFilter);
@@ -70,7 +69,8 @@ public class FeedFragment extends Fragment {
         issueAdapter = new IssueAdapter(new ArrayList<>(), new IssueAdapter.OnIssueClickListener() {
             @Override
             public void onIssueClick(IssueModel issue) {
-
+                expandedIssueId = issue.getDocumentId();
+                detailViewModel.startListeningForUpdates(issue.getDocumentId());
             }
             @Override
             public void onAddUpdate(String issueId, String content) {
@@ -85,8 +85,19 @@ public class FeedFragment extends Fragment {
         recyclerView.setAdapter(issueAdapter);
 
         detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {
+            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) return;
             if (updates != null) {
-                issueAdapter.notifyDataSetChanged();
+                boolean found = false;
+                for (IssueModel issue : issueList) {
+                    if (expandedIssueId.equals(issue.getDocumentId())) {
+                        issue.setUpdates(updates);
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) {
+                    issueAdapter.notifyDataSetChanged();
+                }
             }
         });
 
@@ -99,6 +110,7 @@ public class FeedFragment extends Fragment {
             } else {
                 recyclerView.setVisibility(View.VISIBLE);
                 emptyText.setVisibility(View.GONE);
+                this.issueList = issues;
                 issueAdapter.updateList(issues);
             }
         });

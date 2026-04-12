@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UpdateModel;
 
 import java.io.IOException;
 import java.net.URL;
@@ -53,9 +54,25 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.creatorText.setText("Creator: " + issue.getCreatorUserName());
         holder.locationText.setText("Location: " + issue.getLocation());
         holder.descriptionText.setText("Description: " + issue.getDescription());
-        String time = issue.getTimestamp().toDate().toString();
+        String time = issue.getTimestamp() != null ? issue.getTimestamp().toDate().toString() : "N/A";
         holder.timestampText.setText("Created: " + time);
         String imageUrl = issue.getImageUrl();
+        List<UpdateModel> updates = issue.getUpdates();
+        if(updates != null && !updates.isEmpty()) {
+            StringBuilder builder = new StringBuilder();
+            for(UpdateModel update : updates) {
+                builder.append(update.getType())
+                        .append(" - ")
+                        .append(update.getAuthor())
+                        .append(": ")
+                        .append(update.getContent())
+                        .append("\n");
+            }
+            holder.updatesHistoryText.setText(builder.toString());
+            holder.updatesHistoryText.setVisibility(View.VISIBLE);
+        } else {
+            holder.updatesHistoryText.setText("No updates.");
+        }
 
         if (imageUrl != null && !imageUrl.isEmpty()) {
             holder.issueImage.setVisibility(View.VISIBLE);
@@ -96,25 +113,26 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         if (priority != null) {
             if (priority.equals("Low")) {
                 border.setBackgroundResource(R.drawable.green_border);
-            }
-            if (priority.equals("Medium")) {
+            } else if (priority.equals("Medium")) {
                 border.setBackgroundResource(R.drawable.yellow_border);
-            }
-            if (priority.equals("High")) {
+            } else if (priority.equals("High")) {
                 border.setBackgroundResource(R.drawable.red_border);
             }
         }
 
-        holder.expandedLayout.setVisibility(View.GONE);
-        holder.isExpanded = false;
+        // Apply expanded state from data model
+        holder.expandedLayout.setVisibility(issue.isExpanded() ? View.VISIBLE : View.GONE);
 
         holder.itemView.setOnClickListener(v -> {
-            if (holder.isExpanded) {
-                holder.expandedLayout.setVisibility(View.GONE);
-                holder.isExpanded = false;
-            } else {
-                holder.expandedLayout.setVisibility(View.VISIBLE);
-                holder.isExpanded = true;
+            // Toggle expanded state in data model
+            boolean nextExpanded = !issue.isExpanded();
+            issue.setExpanded(nextExpanded);
+            
+            // Apply visibility immediately
+            holder.expandedLayout.setVisibility(nextExpanded ? View.VISIBLE : View.GONE);
+            
+            if (nextExpanded) {
+                listener.onIssueClick(issue);
             }
         });
     }
@@ -156,10 +174,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final Button addUpdateButton;
         private final LinearLayout updateFormLayout;
         private final Button submitUpdateButton;
-
         private final EditText commentInput;
-
-        private boolean isExpanded;
+        private final TextView updatesHistoryText;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -179,9 +195,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             updateFormLayout = itemView.findViewById(R.id.updateFormLayout);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
             commentInput = itemView.findViewById(R.id.commentInput);
-
-
-            isExpanded = false;
+            updatesHistoryText = itemView.findViewById(R.id.updatesHistoryText);
         }
     }
 }

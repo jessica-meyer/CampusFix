@@ -9,9 +9,11 @@ import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
 import com.google.firebase.firestore.QuerySnapshot;
 
+import java.util.List;
+
 public class IssueDetailViewModel extends ViewModel {
     private final IssueRepository issueRepository;
-    private final MutableLiveData<QuerySnapshot> updateList = new MutableLiveData<>();
+    private final MutableLiveData<List<UpdateModel>> updateList = new MutableLiveData<>();
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isStaff = new MutableLiveData<>();
 
@@ -20,7 +22,7 @@ public class IssueDetailViewModel extends ViewModel {
         checkStaffStatus();
     }
 
-    public LiveData<QuerySnapshot> getUpdateList() {
+    public LiveData<List<UpdateModel>> getUpdateList() {
         return updateList;
     }
 
@@ -33,21 +35,21 @@ public class IssueDetailViewModel extends ViewModel {
     }
 
     public void startListeningForUpdates(String issueId) {
-        issueRepository.getIssueUpdates(issueId,
-                updates -> {
-                    updateList.setValue(updates);
-                },
-                e -> {
-                    errorMsg.setValue("Failed to load updates: " + e.getMessage());
-                }
-        );
+        issueRepository.getIssueUpdates(issueId, querySnapshot -> {
+            if (querySnapshot != null) {
+                List<UpdateModel> updates = querySnapshot.toObjects(UpdateModel.class);
+                updateList.setValue(updates);
+            }
+        }, e -> {
+            // Handle error
+        });
     }
 
     public void addComment(String issueId, String text) {
         UpdateModel comment = new UpdateModel(
                 UserAccountModel.getInstance().getUsername(),
                 text,
-                UpdateModel.UpdateType.COMMENTS
+                UpdateModel.UpdateType.COMMENT
         );
         issueRepository.addUpdateToFirestore(issueId, comment);
     }
@@ -57,7 +59,7 @@ public class IssueDetailViewModel extends ViewModel {
             UpdateModel note = new UpdateModel(
                     UserAccountModel.getInstance().getUsername(),
                     text,
-                    UpdateModel.UpdateType.STAFF_NOTES
+                    UpdateModel.UpdateType.STAFF_NOTE
             );
             issueRepository.addUpdateToFirestore(issueId, note);
         } else {
