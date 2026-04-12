@@ -65,4 +65,7 @@ public class IssueModel {
     public void setTimestamp(com.google.firebase.Timestamp timestamp) {
         this.timestamp = timestamp;
     }
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }
