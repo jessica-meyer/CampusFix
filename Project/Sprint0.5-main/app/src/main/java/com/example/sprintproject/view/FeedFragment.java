@@ -66,22 +66,29 @@ public class FeedFragment extends Fragment {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        issueAdapter = new IssueAdapter(new ArrayList<>(), new IssueAdapter.OnIssueClickListener() {
-            @Override
-            public void onIssueClick(IssueModel issue) {
-                expandedIssueId = issue.getDocumentId();
-                detailViewModel.startListeningForUpdates(issue.getDocumentId());
-            }
-            @Override
-            public void onAddUpdate(String issueId, String content) {
-                detailViewModel.addComment(issueId, content);
-            }
+        issueAdapter = new IssueAdapter(
+                new ArrayList<>(),
+                new IssueAdapter.OnIssueClickListener() {
+                    @Override
+                    public void onIssueClick(IssueModel issue) {
+                        expandedIssueId = issue.getDocumentId();
+                        detailViewModel.startListeningForUpdates(issue.getDocumentId());
+                    }
 
-            @Override
-            public void onStatusChange(String issueId, String newStatus) {
-                detailViewModel.changeStatus(issueId, newStatus);
-            }
-        });
+                    @Override
+                    public void onAddUpdate(String issueId, String content) {
+                        detailViewModel.addComment(issueId, content);
+                    }
+
+                    @Override
+                    public void onStatusChange(String issueId, String newStatus) {
+                        detailViewModel.changeStatus(issueId, newStatus);
+                    }
+                },
+                (issue, comment, staffNote, changeStatus) -> {
+                    feedViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+                }
+        );
         recyclerView.setAdapter(issueAdapter);
 
         detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {

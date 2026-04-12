@@ -242,7 +242,6 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final Button changeStatusButton;
         private final EditText staffNoteInput;
         private final Button submitUpdateButton;
-        private final EditText commentInput;
         private final TextView updatesHistoryText;
 
         public IssueViewHolder(View itemView) {
@@ -266,7 +265,6 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             changeStatusButton = itemView.findViewById(R.id.changeStatusButton);
             staffNoteInput = itemView.findViewById(R.id.staffNoteInput);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
-            commentInput = itemView.findViewById(R.id.commentInput);
             updatesHistoryText = itemView.findViewById(R.id.updatesHistoryText);
         }
     }
