@@ -89,6 +89,7 @@ public class IssueModel {
     }
     public void setStatus(String status) {
         this.status = status;
+    }
 
     public List<UpdateModel> getUpdates() {
         return updates;

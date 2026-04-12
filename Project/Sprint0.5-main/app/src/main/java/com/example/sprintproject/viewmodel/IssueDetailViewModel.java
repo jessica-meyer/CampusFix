@@ -106,13 +106,18 @@ public class IssueDetailViewModel extends ViewModel {
             return;
         }
 
+        IssueRepository.StaffUpdateRequest request =
+                new IssueRepository.StaffUpdateRequest(
+                        issueId,
+                        current.getDisplayName(),
+                        newStatus,
+                        assignedStaff,
+                        staffNote,
+                        UserAccountModel.getInstance().getUsername()
+                );
+
         issueRepository.applyStaffUpdate(
-                issueId,
-                current.getDisplayName(),
-                newStatus,
-                assignedStaff,
-                staffNote,
-                UserAccountModel.getInstance().getUsername(),
+                request,
                 unused -> updateResult.setValue("Issue updated."),
                 e -> errorMsg.setValue("Failed to update issue: " + e.getMessage())
         );

@@ -161,7 +161,8 @@ public class StaffFragment extends Fragment {
         int statusIndex = statusesForThisIssue.indexOf(currentStatus);
         statusSpinner.setSelection(statusIndex >= 0 ? statusIndex : 0);
 
-        assignedStaffEditText.setText(issue.getAssignedStaff() == null ? "" : issue.getAssignedStaff());
+        assignedStaffEditText.setText(issue.getAssignedStaff() == null ? ""
+                : issue.getAssignedStaff());
         staffUpdateEditText.setText(issue.getStaffUpdate() == null ? "" : issue.getStaffUpdate());
     }
 
