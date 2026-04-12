@@ -84,10 +84,6 @@ public class IssueModel {
         this.documentId = documentId;
     }
 
-    public String getDocumentId() {
-        return documentId;
-    }
-
     public void setTimestamp(com.google.firebase.Timestamp timestamp) {
         this.timestamp = timestamp;
     }
