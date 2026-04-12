@@ -91,7 +91,9 @@ public class FeedFragment extends Fragment {
         recyclerView.setAdapter(issueAdapter);
 
         detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {
-            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) { return; }
+            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) {
+                return;
+            }
             if (updates != null) {
                 boolean found = false;
                 for (IssueModel issue : issueList) {

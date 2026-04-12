@@ -221,7 +221,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     }
 
     public interface OnSubmitUpdateListener {
-        void onSubmitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus);
+        void onSubmitUpdate(IssueModel issue, String comment,
+                            String staffNote, boolean changeStatus);
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {
