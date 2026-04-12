@@ -11,15 +11,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class NewIssueLifecycleTest {
-
+// Bate-Enow Johnson-Agborsangaya
     @Test
     public void newIssueLifecycle_initialStatusThenStaffWorkflow() {
-        // 1) Brand-new issue: CreateViewModel sets this before Firestore save
+
         Map<String, Object> issueData = new HashMap<>();
         issueData.put("status", "Not Started");
         assertEquals("Not Started", issueData.get("status"));
 
-        // 2) Later, staff progression (IssueStatus chain used with updateIssueStatus)
+
         IssueStatus status = IssueStatus.SUBMITTED;
         status = status.getNext();
         assertEquals(IssueStatus.IN_REVIEW, status);
