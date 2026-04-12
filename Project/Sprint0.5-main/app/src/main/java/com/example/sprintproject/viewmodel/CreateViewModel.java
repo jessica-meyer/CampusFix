@@ -6,8 +6,6 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 
 import java.util.Map;

@@ -10,7 +10,6 @@ import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.model.IssueRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.auth.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,14 +98,16 @@ public class FeedViewModel extends ViewModel {
         issueList.setValue(filtered);
     }
 
-    public void submitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
+    public void submitUpdate(IssueModel issue, String comment,
+                             String staffNote, boolean changeStatus) {
         UserAccountModel user = UserAccountModel.getInstance();
         String issueId = issue.getDocumentId();
 
         boolean hasAnyAction = false;
 
         if (!comment.isEmpty()) {
-            UpdateModel commentUpdate = new UpdateModel(user.getUsername(), comment, UpdateModel.UpdateType.COMMENT);
+            UpdateModel commentUpdate = new UpdateModel(user.getUsername(),
+                    comment, UpdateModel.UpdateType.COMMENT);
             issueRepository.addUpdate(issueId, commentUpdate,
                     unused -> { },
                     e -> submitResults.setValue("Failed to add comment: " + e.getMessage())
@@ -115,7 +116,8 @@ public class FeedViewModel extends ViewModel {
         }
 
         if (user.isAdmin() && !staffNote.isEmpty()) {
-            UpdateModel noteUpdate = new UpdateModel(user.getUsername(), staffNote, UpdateModel.UpdateType.STAFF_NOTE);
+            UpdateModel noteUpdate = new UpdateModel(user.getUsername(),
+                    staffNote, UpdateModel.UpdateType.STAFF_NOTE);
             issueRepository.addUpdate(issueId, noteUpdate,
                     unused -> { },
                     e -> submitResults.setValue("Failed to add staff note: " + e.getMessage())

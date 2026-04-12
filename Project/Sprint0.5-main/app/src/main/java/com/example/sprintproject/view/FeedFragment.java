@@ -17,7 +17,6 @@ import android.widget.Toast;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
-import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.viewmodel.FeedViewModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 
@@ -92,7 +91,9 @@ public class FeedFragment extends Fragment {
         recyclerView.setAdapter(issueAdapter);
 
         detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {
-            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) return;
+            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) {
+                return;
+            }
             if (updates != null) {
                 boolean found = false;
                 for (IssueModel issue : issueList) {

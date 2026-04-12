@@ -62,14 +62,18 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.creatorText.setText("Creator: " + issue.getCreatorUserName());
         holder.locationText.setText("Location: " + issue.getLocation());
         holder.descriptionText.setText("Description: " + issue.getDescription());
-        String time = issue.getTimestamp() != null ? issue.getTimestamp().toDate().toString() : "N/A";
+        String time = issue.getTimestamp() != null ? issue.getTimestamp().
+                toDate().toString() : "N/A";
         holder.timestampText.setText("Created: " + time);
         String imageUrl = issue.getImageUrl();
         List<UpdateModel> updates = issue.getUpdates();
-        if(updates != null && !updates.isEmpty()) {
+        if (updates != null && !updates.isEmpty()) {
             StringBuilder builder = new StringBuilder();
-            for(UpdateModel update : updates) {
-                builder.append(update.getType())
+            for (UpdateModel update : updates) {
+                builder.append("Updated at: ")
+                        .append(update.getTimestamp().toDate())
+                        .append("\n")
+                        .append(update.getType())
                         .append(" - ")
                         .append(update.getAuthor())
                         .append(": ")
@@ -116,7 +120,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
                 String issueId = issue.getDocumentId();
                 boolean isSelected = Boolean.TRUE.equals(
                         statusChangeSelectionMap.get(issueId));
-                applyChangeStatusButtonColor(holder.changeStatusButton, isSelected);
+                applyChangeStatusButtonColor(holder.changeStatusButton,
+                        isSelected);
 
                 holder.changeStatusButton.setOnClickListener(v -> {
                     boolean newState = !Boolean.TRUE.equals(statusChangeSelectionMap.get(issueId));
@@ -216,7 +221,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     }
 
     public interface OnSubmitUpdateListener {
-        void onSubmitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus);
+        void onSubmitUpdate(IssueModel issue, String comment,
+                            String staffNote, boolean changeStatus);
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {

@@ -6,22 +6,14 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.example.sprintproject.model.IssueStatus;
-import com.example.sprintproject.model.UpdateModel;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import java.util.Map;
 
 public class IssueRepository {
@@ -70,7 +62,7 @@ public class IssueRepository {
         db.collection("issues")
                 .document(issueId)
                 .collection("updates")
-                .orderBy("timestamp", Query.Direction.ASCENDING)
+                .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
                         onFailure.onFailure(e);
@@ -88,7 +80,8 @@ public class IssueRepository {
                 .add(update);
     }
 
-    public void changeIssueStatus(String issueId, String newStatus, String staffName, OnFailureListener onFailure) {
+    public void changeIssueStatus(String issueId, String newStatus, String staffName,
+                                  OnFailureListener onFailure) {
         com.google.firebase.firestore.WriteBatch batch = db.batch();
 
         com.google.firebase.firestore.DocumentReference issueRef =

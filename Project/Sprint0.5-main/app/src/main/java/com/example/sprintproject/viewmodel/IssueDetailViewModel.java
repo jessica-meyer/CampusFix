@@ -8,7 +8,6 @@ import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.List;
 
@@ -62,7 +61,7 @@ public class IssueDetailViewModel extends ViewModel {
     }
 
     public void addStaffNotes(String issueId, String text) {
-        if(Boolean.TRUE.equals(isStaff.getValue())) {
+        if (Boolean.TRUE.equals(isStaff.getValue())) {
             UpdateModel note = new UpdateModel(
                     UserAccountModel.getInstance().getUsername(),
                     text,
@@ -77,7 +76,7 @@ public class IssueDetailViewModel extends ViewModel {
     public void changeStatus(String issueId, String newStatus) {
         String username = UserAccountModel.getInstance().getUsername();
 
-        if(Boolean.TRUE.equals(isStaff.getValue())) {
+        if (Boolean.TRUE.equals(isStaff.getValue())) {
             issueRepository.changeIssueStatus(issueId, newStatus, username, e -> {
                 errorMsg.setValue("Failed to change status: " + e.getMessage());
             });
