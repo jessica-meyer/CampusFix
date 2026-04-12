@@ -130,6 +130,7 @@ public class AccountViewModel extends ViewModel {
             @Override
             public void onResult(boolean admin) {
                 isAdmin.setValue(admin);
+                UserAccountModel.getInstance().setAdmin(admin);
             }
         });
     }

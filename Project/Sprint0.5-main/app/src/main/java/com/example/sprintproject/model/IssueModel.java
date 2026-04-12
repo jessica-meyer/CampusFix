@@ -1,11 +1,13 @@
 package com.example.sprintproject.model;
 
+import com.google.firebase.firestore.Exclude;
+import java.util.List;
+
 public class IssueModel {
     private String issueType;
     private String dataCreated;
     private String dataResolved;
     private String issueUpdate;
-
 
     private String category;
     private String description;
@@ -17,9 +19,17 @@ public class IssueModel {
     private String documentId;
     private String creatorUserName;
     private String imageUrl;
+    private List<UpdateModel> updates;
+
+    // Local state, not persisted to Firestore
+    @Exclude
+    private boolean isExpanded = false;
+
+    private String assignedStaff;
+
+    private String staffUpdate;
 
     public IssueModel() {
-
     }
 
     public String getCategory() {
@@ -50,12 +60,24 @@ public class IssueModel {
         return description;
     }
 
+    public String getDocumentId() {
+        return documentId;
+    }
+
     public String getImageUrl() {
         return imageUrl;
     }
 
     public com.google.firebase.Timestamp getTimestamp() {
         return timestamp;
+    }
+
+    public String getAssignedStaff() {
+        return assignedStaff;
+    }
+
+    public String getStaffUpdate() {
+        return staffUpdate;
     }
 
     public void setDocumentId(String documentId) {
@@ -67,5 +89,22 @@ public class IssueModel {
     }
     public void setStatus(String status) {
         this.status = status;
+
+    public List<UpdateModel> getUpdates() {
+        return updates;
+    }
+
+    public void setUpdates(List<UpdateModel> updates) {
+        this.updates = updates;
+    }
+
+    @Exclude
+    public boolean isExpanded() {
+        return isExpanded;
+    }
+
+    @Exclude
+    public void setExpanded(boolean expanded) {
+        isExpanded = expanded;
     }
 }
