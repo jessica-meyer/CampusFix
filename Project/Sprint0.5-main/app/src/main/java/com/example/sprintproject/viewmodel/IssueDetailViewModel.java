@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueRepository;
+import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -30,6 +31,12 @@ public class IssueDetailViewModel extends ViewModel {
 
     public LiveData<Boolean> getIsStaff() {
         return isStaff;
+    }
+
+    private final MutableLiveData<String> updateResult = new MutableLiveData<>();
+
+    public LiveData<String> getUpdateResult() {
+        return updateResult;
     }
 
     public void startListeningForUpdates(String issueId) {
@@ -76,10 +83,42 @@ public class IssueDetailViewModel extends ViewModel {
             errorMsg.setValue("Only staff can change the status of an issue.");
         }
     }
+    public void applyStaffUpdate(String issueId,
+                                 String currentStatus,
+                                 String newStatus,
+                                 String assignedStaff,
+                                 String staffNote) {
+        if (!Boolean.TRUE.equals(isStaff.getValue())) {
+            errorMsg.setValue("Only staff can update issues.");
+            return;
+        }
+
+        IssueStatus current = IssueStatus.fromDisplayName(currentStatus);
+        IssueStatus next = current.getNext();
+
+        boolean validTransition =
+                newStatus.equals(current.getDisplayName())
+                        || (next != null && newStatus.equals(next.getDisplayName()));
+
+        if (!validTransition) {
+            errorMsg.setValue("Issue status can only stay the same or move to the next stage.");
+            return;
+        }
+
+        issueRepository.applyStaffUpdate(
+                issueId,
+                current.getDisplayName(),
+                newStatus,
+                assignedStaff,
+                staffNote,
+                UserAccountModel.getInstance().getUsername(),
+                unused -> updateResult.setValue("Issue updated."),
+                e -> errorMsg.setValue("Failed to update issue: " + e.getMessage())
+        );
+    }
 
     private void checkStaffStatus() {
-        String role = String.valueOf(UserAccountModel.getInstance().isAdmin());
-        isStaff.setValue("admin".equalsIgnoreCase(role));
+        isStaff.setValue(UserAccountModel.getInstance().isAdmin());
     }
 
 

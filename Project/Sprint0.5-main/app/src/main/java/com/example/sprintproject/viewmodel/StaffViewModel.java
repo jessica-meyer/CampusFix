@@ -12,15 +12,11 @@ import java.util.List;
 
 public class StaffViewModel extends ViewModel {
     private final StaffModel staffModel;
-    private final MutableLiveData<List<IssueModel>> issueList;
-    private final MutableLiveData<String> errorMsg;
-    private List<IssueModel> allIssues;
+    private final MutableLiveData<List<IssueModel>> issueList = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
 
     public StaffViewModel() {
         staffModel = new StaffModel();
-        issueList = new MutableLiveData<>(new ArrayList<>());
-        errorMsg = new MutableLiveData<>();
-        allIssues = new ArrayList<>();
     }
 
     public LiveData<List<IssueModel>> getIssueList() {
@@ -31,11 +27,10 @@ public class StaffViewModel extends ViewModel {
         return errorMsg;
     }
 
-    public void loadIssues() {
-        staffModel.getAllIssues(new StaffModel.OnIssuesLoadedListener() {
+    public void startListening() {
+        staffModel.startListeningForIssues(new StaffModel.OnIssuesChangedListener() {
             @Override
             public void onSuccess(List<IssueModel> issues) {
-                allIssues = issues;
                 issueList.setValue(issues);
             }
 
@@ -46,11 +41,9 @@ public class StaffViewModel extends ViewModel {
         });
     }
 
-    public void refreshIssues() {
-        loadIssues();
-    }
-
-    public List<IssueModel> getAllIssuesSnapshot() {
-        return allIssues;
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        staffModel.stopListeningForIssues();
     }
 }
