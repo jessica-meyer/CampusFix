@@ -1,0 +1,48 @@
+package com.example.sprintproject.model;
+
+public enum IssueStatus {
+    SUBMITTED("Submitted"),
+    IN_REVIEW("In Review"),
+    IN_PROGRESS("In Progress"),
+    RESOLVED("Resolved"),
+    CLOSED("Closed");
+
+    private final String displayName;
+
+    IssueStatus(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public static IssueStatus fromDisplayName(String name) {
+        if (name == null) {
+            return SUBMITTED;
+        }
+        for (IssueStatus status : values()) {
+            if (status.displayName.equalsIgnoreCase(name)) {
+                return status;
+            }
+        }
+        return SUBMITTED;
+    }
+
+    public IssueStatus getNext() {
+        switch (this) {
+        case SUBMITTED:
+            return IN_REVIEW;
+        case IN_REVIEW:
+            return IN_PROGRESS;
+        case IN_PROGRESS:
+            return RESOLVED;
+        case RESOLVED:
+            return CLOSED;
+        case CLOSED:
+
+        default:
+            return null;
+        }
+    }
+}
