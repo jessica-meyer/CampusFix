@@ -132,7 +132,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
                         statusChangeSelectionMap.get(issueId));
             }
 
-            submitListener.onSubmitUpdate(issueId, comment, staffNote, changeStatus);
+            submitListener.onSubmitUpdate(issue, comment, staffNote, changeStatus);
 
             holder.commentInput.setText("");
             if (isStaff) {
@@ -194,7 +194,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     }
 
     public interface OnSubmitUpdateListener {
-        void onSubmitUpdate(String issueId, String comment, String staffNote, boolean changeStatus);
+        void onSubmitUpdate(IssueModel issue, String comment, String staffNote, boolean changeStatus);
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {

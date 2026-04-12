@@ -47,7 +47,7 @@ public class IssueDetailViewModel extends ViewModel {
         UpdateModel comment = new UpdateModel(
                 UserAccountModel.getInstance().getUsername(),
                 text,
-                UpdateModel.UpdateType.COMMENTS
+                UpdateModel.UpdateType.COMMENT
         );
         issueRepository.addUpdateToFirestore(issueId, comment);
     }
@@ -57,7 +57,7 @@ public class IssueDetailViewModel extends ViewModel {
             UpdateModel note = new UpdateModel(
                     UserAccountModel.getInstance().getUsername(),
                     text,
-                    UpdateModel.UpdateType.STAFF_NOTES
+                    UpdateModel.UpdateType.STAFF_NOTE
             );
             issueRepository.addUpdateToFirestore(issueId, note);
         } else {
