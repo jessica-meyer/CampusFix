@@ -9,7 +9,7 @@ import org.junit.Test;
 
 public class FeedOpenStatusTest {
 
-
+//Bate-Enow Johnson-Agborsangaya
     private boolean isOpenInFeed(IssueModel issue) {
         return "Not Started".equals(issue.getStatus());
     }
