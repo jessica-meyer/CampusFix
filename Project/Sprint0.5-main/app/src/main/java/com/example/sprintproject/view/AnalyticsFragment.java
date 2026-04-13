@@ -5,7 +5,6 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,16 +20,9 @@ import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.ValueFormatter;
-import java.util.List;
-import java.util.ArrayList;
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.github.mikephil.charting.components.XAxis;
 
 import com.example.sprintproject.R;
-
-import java.util.ArrayList;
-
-import kotlin.OptionalExpectation;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -106,10 +98,10 @@ public class AnalyticsFragment extends Fragment {
             PieDataSet dataSet = new PieDataSet(entries, "Issue Categories");
             dataSet.setColors(
                     new int[]{
-                            android.R.color.holo_blue_bright,
-                            android.R.color.holo_red_dark,
-                            android.R.color.holo_green_dark,
-                            android.R.color.holo_purple
+                        android.R.color.holo_blue_bright,
+                        android.R.color.holo_red_dark,
+                        android.R.color.holo_green_dark,
+                        android.R.color.holo_purple
                     }, requireContext()
             );
             PieData chart = new PieData(dataSet);
