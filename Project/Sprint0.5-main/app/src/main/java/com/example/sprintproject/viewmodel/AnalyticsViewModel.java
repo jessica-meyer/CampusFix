@@ -10,7 +10,6 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.data.BarEntry;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.Timestamp;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,6 +38,7 @@ public class AnalyticsViewModel extends ViewModel {
         return errorMsg;
     }
 
+    @SuppressWarnings("checkstyle:Indentation")
     public void loadIssues() {
         issueRepository.getIssues(
                 querySnapshot -> {
@@ -52,15 +52,15 @@ public class AnalyticsViewModel extends ViewModel {
                         }
                         if (issue.getCategory() != null) {
                             String category = issue.getCategory();
-                            categoryMap.put(category, categoryMap.getOrDefault(category,0) + 1);
+                            categoryMap.put(category, categoryMap.getOrDefault(category, 0) + 1);
                         }
                         if (issue.getPriority() != null) {
                             String priority = issue.getPriority();
-                            priorityMap.put(priority, priorityMap.getOrDefault(priority,0) + 1);
+                            priorityMap.put(priority, priorityMap.getOrDefault(priority, 0) + 1);
                         }
                         if (doc.getTimestamp("timestamp") != null) {
                             long date = doc.getTimestamp("timestamp").toDate().getTime() / 86400000;
-                            timeMap.put(date, timeMap.getOrDefault(date,0) + 1);
+                            timeMap.put(date, timeMap.getOrDefault(date, 0) + 1);
                         }
                     }
                     List<PieEntry> pieEntries = new ArrayList<>();
@@ -72,15 +72,18 @@ public class AnalyticsViewModel extends ViewModel {
                     for (String key : priorityMap.keySet()) {
                         float keyFloat = 0;
                         switch (key) {
-                            case "Low":
-                                keyFloat = 0;
-                                break;
-                            case "Medium":
-                                keyFloat = 1;
-                                break;
-                            case "High":
-                                keyFloat = 2;
-                                break;
+                        case "Low":
+                            keyFloat = 0;
+                            break;
+                        case "Medium":
+                            keyFloat = 1;
+                            break;
+                        case "High":
+                            keyFloat = 2;
+                            break;
+
+                        default:
+                            break;
                         }
                         barEntries.add(new BarEntry(keyFloat, priorityMap.get(key)));
                     }
