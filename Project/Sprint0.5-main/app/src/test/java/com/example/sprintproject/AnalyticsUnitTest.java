@@ -36,8 +36,8 @@ public class AnalyticsUnitTest {
             String priority = issue.getPriority();
             map.put(priority, map.getOrDefault(priority, 0) + 1);
         }
-        assertEquals(1, map.get("Low").intValue());
-        assertEquals(1, map.get("Medium").intValue());
-        assertEquals(2, map.get("High").intValue());
+        assertEquals(1,map.get("Low").intValue());
+        assertEquals(1,map.get("Medium").intValue());
+        assertEquals(2,map.get("High").intValue());
     }
 }
