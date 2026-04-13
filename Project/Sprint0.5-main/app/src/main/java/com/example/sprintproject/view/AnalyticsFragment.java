@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,8 +14,23 @@ import com.example.sprintproject.viewmodel.AnalyticsViewModel;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.ValueFormatter;
+import java.util.List;
+import java.util.ArrayList;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.github.mikephil.charting.components.XAxis;
 
 import com.example.sprintproject.R;
+
+import java.util.ArrayList;
+
+import kotlin.OptionalExpectation;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -32,6 +48,8 @@ public class AnalyticsFragment extends Fragment {
     private String mParam1;
     private String mParam2;
     private PieChart pieChart;
+    private BarChart barChart;
+    private LineChart lineChart;
     private AnalyticsViewModel viewModel;
 
     public AnalyticsFragment() {
@@ -71,6 +89,8 @@ public class AnalyticsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_analytics, container, false);
         pieChart = view.findViewById(R.id.pieChart);
+        barChart = view.findViewById(R.id.barChart);
+        lineChart = view.findViewById(R.id.lineChart);
         viewModel = new ViewModelProvider(this).get(AnalyticsViewModel.class);
         observeViewModel();
         viewModel.loadIssues();
@@ -94,7 +114,64 @@ public class AnalyticsFragment extends Fragment {
             );
             PieData chart = new PieData(dataSet);
             pieChart.setData(chart);
+            pieChart.getDescription().setEnabled(false);
             pieChart.invalidate();
+        });
+        viewModel.getStatusData().observe(getViewLifecycleOwner(), entries -> {
+            if (entries == null || entries.isEmpty()) {
+                barChart.clear();
+                return;
+            }
+            BarDataSet dataSet = new BarDataSet(entries, "Issue Priority");
+            BarData chart = new BarData(dataSet);
+            barChart.setData(chart);
+            barChart.getAxisLeft().setGranularity(1f);
+            barChart.getAxisLeft().setAxisMinimum(0f);
+            barChart.getAxisRight().setEnabled(false);
+            barChart.getDescription().setEnabled(false);
+            barChart.getXAxis().setValueFormatter(new ValueFormatter() {
+                @Override
+                public String getFormattedValue(float value) {
+                    if (value == 0f) {
+                        return "Low";
+                    } else if (value == 1f) {
+                        return "Medium";
+                    } else if (value == 2f) {
+                        return "High";
+                    } else {
+                        return "";
+                    }
+                }
+            });
+            barChart.setFitBars(true);
+            barChart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
+            barChart.getXAxis().setGranularity(1f);
+            barChart.invalidate();
+        });
+        viewModel.getTimeData().observe(getViewLifecycleOwner(), entries -> {
+            if (entries == null || entries.isEmpty()) {
+                lineChart.clear();
+                return;
+            }
+            LineDataSet dataSet = new LineDataSet(entries, "Issues Over Time");
+            LineData chart = new LineData(dataSet);
+            lineChart.setData(chart);
+            lineChart.getXAxis().setValueFormatter(new ValueFormatter() {
+                @Override
+                public String getFormattedValue(float value) {
+                    long date = (long) value * 86400000;
+                    java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("MM/dd");
+                    return dateFormat.format(new java.util.Date(date));
+                }
+            });
+            lineChart.getAxisLeft().setGranularity(1f);
+            lineChart.getAxisLeft().setAxisMinimum(0f);
+            lineChart.getAxisRight().setEnabled(false);
+            lineChart.getDescription().setEnabled(false);
+            lineChart.getXAxis().setDrawGridLines(false);
+            lineChart.getAxisLeft().setDrawGridLines(false);
+            lineChart.getAxisRight().setDrawGridLines(false);
+            lineChart.invalidate();
         });
     }
 }
