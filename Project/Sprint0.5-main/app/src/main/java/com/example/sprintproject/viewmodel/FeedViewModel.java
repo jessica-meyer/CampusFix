@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.sprintproject.filter.IssueFilter;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
@@ -61,41 +62,10 @@ public class FeedViewModel extends ViewModel {
     }
 
     public void filterByCategory(String selectedCategory) {
-        if (selectedCategory == null || selectedCategory.equals("All Issues")) {
-            issueList.setValue(allIssues);
-            return;
-        }
+        String userName = UserAccountModel.getInstance().getUsername();
+        IssueFilter filter = IssueFilter.getFilteredCategory(selectedCategory, userName);
 
-        if (selectedCategory.equals("Open Issues")) {
-            List<IssueModel> filtered = new ArrayList<>();
-            for (IssueModel issue : allIssues) {
-                if ("Not Started".equals(issue.getStatus())) {
-                    filtered.add(issue);
-                }
-            }
-            issueList.setValue(filtered);
-            return;
-        }
-
-        if (selectedCategory.equals("My Issues")) {
-            List<IssueModel> filtered = new ArrayList<>();
-            for (IssueModel issue : allIssues) {
-                if (issue.getCreatorUserName().equals(
-                        UserAccountModel.getInstance().getUsername())) {
-                    filtered.add(issue);
-                }
-            }
-            issueList.setValue(filtered);
-            return;
-        }
-
-        List<IssueModel> filtered = new ArrayList<>();
-        for (IssueModel issue : allIssues) {
-            if (selectedCategory.equals(issue.getCategory())) {
-                filtered.add(issue);
-            }
-        }
-        issueList.setValue(filtered);
+        issueList.setValue(filter.filter(allIssues));
     }
 
     public void submitUpdate(IssueModel issue, String comment,
