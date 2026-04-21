@@ -65,4 +65,8 @@ public enum IssueStatus {
             return null;
         }
     }
+
+    public boolean isOpen() {
+        return this != CLOSED;
+    }
 }
