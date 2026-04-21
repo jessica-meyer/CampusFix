@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
+import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 import com.example.sprintproject.viewmodel.StaffViewModel;
 
@@ -181,7 +182,8 @@ public class StaffFragment extends Fragment {
                 selectedIssue.getStatus(),
                 selectedStatus,
                 assignedStaff,
-                staffUpdate
+                staffUpdate,
+                UserAccountModel.getInstance()
         );
     }
 }

@@ -214,10 +214,6 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
-
-        void onAddUpdate(String issueId, String content);
-
-        void onStatusChange(String issueId, String newStatus);
     }
 
     public interface OnSubmitUpdateListener {
