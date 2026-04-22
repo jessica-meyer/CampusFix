@@ -73,19 +73,9 @@ public class FeedFragment extends Fragment {
                         expandedIssueId = issue.getDocumentId();
                         detailViewModel.startListeningForUpdates(issue.getDocumentId());
                     }
-
-                    @Override
-                    public void onAddUpdate(String issueId, String content) {
-                        detailViewModel.addComment(issueId, content);
-                    }
-
-                    @Override
-                    public void onStatusChange(String issueId, String newStatus) {
-                        detailViewModel.changeStatus(issueId, newStatus);
-                    }
                 },
                 (issue, comment, staffNote, changeStatus) -> {
-                    feedViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+                    detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
                 }
         );
         recyclerView.setAdapter(issueAdapter);
@@ -129,7 +119,7 @@ public class FeedFragment extends Fragment {
             }
         });
 
-        feedViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
+        detailViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
             if (result != null) {
                 Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
             }

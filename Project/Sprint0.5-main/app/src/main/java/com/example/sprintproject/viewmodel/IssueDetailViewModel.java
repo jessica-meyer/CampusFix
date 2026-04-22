@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
@@ -14,24 +15,23 @@ import java.util.List;
 public class IssueDetailViewModel extends ViewModel {
     private final IssueRepository issueRepository;
     private final MutableLiveData<List<UpdateModel>> updateList = new MutableLiveData<>();
+    private final MutableLiveData<String> submitResults = new MutableLiveData<>();
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> isStaff = new MutableLiveData<>();
 
     public IssueDetailViewModel() {
         issueRepository = new IssueRepository();
-        checkStaffStatus();
     }
 
     public LiveData<List<UpdateModel>> getUpdateList() {
         return updateList;
     }
 
-    public LiveData<String> getErrorMessage() {
-        return errorMsg;
+    public LiveData<String> getSubmitResults() {
+        return submitResults;
     }
 
-    public LiveData<Boolean> getIsStaff() {
-        return isStaff;
+    public LiveData<String> getErrorMessage() {
+        return errorMsg;
     }
 
     private final MutableLiveData<String> updateResult = new MutableLiveData<>();
@@ -51,45 +51,82 @@ public class IssueDetailViewModel extends ViewModel {
         });
     }
 
-    public void addComment(String issueId, String text) {
+    public boolean addComment(String issueId, String text, UserAccountModel user) {
+        if (text == null || text.trim().isEmpty()) {
+            errorMsg.setValue("Comment cannot be empty");
+            return false;
+        }
+
         UpdateModel comment = new UpdateModel(
-                UserAccountModel.getInstance().getUsername(),
+                user.getUsername(),
                 text,
                 UpdateModel.UpdateType.COMMENT
         );
-        issueRepository.addUpdateToFirestore(issueId, comment);
+
+        issueRepository.addUpdate(issueId, comment,
+                unused -> { },
+                e -> errorMsg.setValue("Failed to add comment: " + e.getMessage())
+        );
+
+        return true;
     }
 
-    public void addStaffNotes(String issueId, String text) {
-        if (Boolean.TRUE.equals(isStaff.getValue())) {
-            UpdateModel note = new UpdateModel(
-                    UserAccountModel.getInstance().getUsername(),
-                    text,
-                    UpdateModel.UpdateType.STAFF_NOTE
-            );
-            issueRepository.addUpdateToFirestore(issueId, note);
-        } else {
+    public boolean addStaffNote(String issueId, String text, UserAccountModel user) {
+        if (!user.isAdmin()) {
             errorMsg.setValue("Only staff can add staff notes.");
+            return false;
         }
+        if (text == null || text.trim().isEmpty()) {
+            errorMsg.setValue("Staff note cannot be empty.");
+            return false;
+        }
+
+        UpdateModel staffNote = new UpdateModel(
+                user.getUsername(),
+                text,
+                UpdateModel.UpdateType.STAFF_NOTE
+        );
+
+        issueRepository.addUpdate(issueId, staffNote,
+                unused -> { },
+                e -> errorMsg.setValue("Failed to add staff note: " + e.getMessage())
+        );
+
+        return true;
     }
 
-    public void changeStatus(String issueId, String newStatus) {
-        String username = UserAccountModel.getInstance().getUsername();
-
-        if (Boolean.TRUE.equals(isStaff.getValue())) {
-            issueRepository.changeIssueStatus(issueId, newStatus, username, e -> {
-                errorMsg.setValue("Failed to change status: " + e.getMessage());
-            });
-        } else {
-            errorMsg.setValue("Only staff can change the status of an issue.");
+    public boolean changeStatus(IssueModel issue,
+                                boolean changeStatus, UserAccountModel user) {
+        if (!user.isAdmin() || !changeStatus) {
+            return false;
         }
+
+        IssueStatus current = IssueStatus.fromDisplayName(issue.getStatus());
+        IssueStatus next = current.getNext();
+
+        if (next == null) {
+            return false;
+        } else if (!current.canTransitionTo(next)) {
+            return false;
+        }
+
+        issueRepository.updateIssueStatus(
+                issue.getDocumentId(),
+                next, user.getUsername(),
+                unused -> { },
+                e -> submitResults.setValue("Failed to change status: " + e.getMessage())
+        );
+
+        return true;
     }
+
     public void applyStaffUpdate(String issueId,
                                  String currentStatus,
                                  String newStatus,
                                  String assignedStaff,
-                                 String staffNote) {
-        if (!Boolean.TRUE.equals(isStaff.getValue())) {
+                                 String staffNote,
+                                 UserAccountModel user) {
+        if (!user.isAdmin()) {
             errorMsg.setValue("Only staff can update issues.");
             return;
         }
@@ -113,7 +150,7 @@ public class IssueDetailViewModel extends ViewModel {
                         newStatus,
                         assignedStaff,
                         staffNote,
-                        UserAccountModel.getInstance().getUsername()
+                        user.getUsername()
                 );
 
         issueRepository.applyStaffUpdate(
@@ -123,9 +160,19 @@ public class IssueDetailViewModel extends ViewModel {
         );
     }
 
-    private void checkStaffStatus() {
-        isStaff.setValue(UserAccountModel.getInstance().isAdmin());
+    public void submitUpdate(IssueModel issue, String comment,
+                             String staffNote, boolean canChangeStatus) {
+        UserAccountModel user = UserAccountModel.getInstance();
+        String issueId = issue.getDocumentId();
+
+        boolean commentAdded = addComment(issueId, comment, user);
+        boolean noteAdded = addStaffNote(issueId, staffNote, user);
+        boolean statusChanged = changeStatus(issue, canChangeStatus, user);
+
+        if (commentAdded || noteAdded || statusChanged) {
+            submitResults.setValue("Update submitted");
+        } else {
+            submitResults.setValue("Nothing to submit");
+        }
     }
-
-
 }
