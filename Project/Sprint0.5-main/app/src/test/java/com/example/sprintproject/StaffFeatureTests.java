@@ -13,7 +13,7 @@ public class StaffFeatureTests {
 
     // Alexander Carroll IV
     @Test
-    public void issueModel_staffFieldsStoredAndReturnedCorrectly() throws Exception {
+    public void issueModelStaffFieldsStoredAndReturnedCorrectly() throws Exception {
         IssueModel issue = new IssueModel();
 
         Field assignedStaffField = IssueModel.class.getDeclaredField("assignedStaff");
@@ -30,7 +30,7 @@ public class StaffFeatureTests {
 
     // Alexander Carroll IV
     @Test
-    public void issueStatus_allowsOnlyNextStepInWorkflow() {
+    public void issueStatusAllowsOnlyNextStepInWorkflow() {
         assertTrue(IssueStatus.SUBMITTED.canTransitionTo(IssueStatus.IN_REVIEW));
         assertFalse(IssueStatus.SUBMITTED.canTransitionTo(IssueStatus.IN_PROGRESS));
 

@@ -17,7 +17,7 @@ public class AuthenticationModel {
     private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
     private final FirebaseDatabase database = FirebaseDatabase.getInstance();
     private final DatabaseReference db = database.getReference();
-    private final String users = "users";
+    private static final String users = "users";
 
     private AuthenticationModel() {
     }
@@ -96,9 +96,8 @@ public class AuthenticationModel {
         db.child(users)
                 .child(user.getUid())
                 .get()
-                .addOnSuccessListener(snapshot -> {
-                    callback.onResult(readIsAdmin(snapshot));
-                })
+                .addOnSuccessListener(snapshot ->
+                    callback.onResult(readIsAdmin(snapshot)))
                 .addOnFailureListener(e -> callback.onResult(false));
     }
 
