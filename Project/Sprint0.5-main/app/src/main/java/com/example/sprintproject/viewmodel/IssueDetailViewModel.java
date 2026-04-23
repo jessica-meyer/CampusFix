@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.sprintproject.model.AuthenticationModel;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
@@ -14,12 +15,14 @@ import java.util.List;
 
 public class IssueDetailViewModel extends ViewModel {
     private final IssueRepository issueRepository;
+    private final AuthenticationModel authenticationModel;
     private final MutableLiveData<List<UpdateModel>> updateList = new MutableLiveData<>();
     private final MutableLiveData<String> submitResults = new MutableLiveData<>();
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
 
     public IssueDetailViewModel() {
         issueRepository = new IssueRepository();
+        authenticationModel = AuthenticationModel.getInstance();
     }
 
     public LiveData<List<UpdateModel>> getUpdateList() {
@@ -123,7 +126,9 @@ public class IssueDetailViewModel extends ViewModel {
     public void applyStaffUpdate(String issueId,
                                  String currentStatus,
                                  String newStatus,
+                                 String previousAssignedStaffId,
                                  String assignedStaff,
+                                 String assignedStaffId,
                                  String staffNote,
                                  UserAccountModel user) {
         if (!user.isAdmin()) {
@@ -143,19 +148,91 @@ public class IssueDetailViewModel extends ViewModel {
             return;
         }
 
-        IssueRepository.StaffUpdateRequest request =
-                new IssueRepository.StaffUpdateRequest(
+        issueRepository.updateAssignedStaff(
+                issueId,
+                assignedStaffId,
+                assignedStaff,
+                unused -> authenticationModel.updateAssignedIssueForStaff(
+                        previousAssignedStaffId,
+                        assignedStaffId,
                         issueId,
-                        current.getDisplayName(),
-                        newStatus,
-                        assignedStaff,
-                        staffNote,
-                        user.getUsername()
-                );
+                        new AuthenticationModel.SimpleCallback() {
+                            @Override
+                            public void onSuccess() {
+                                applyRemainingStaffUpdate(
+                                        issueId,
+                                        current,
+                                        newStatus,
+                                        assignedStaff,
+                                        staffNote,
+                                        user
+                                );
+                            }
 
-        issueRepository.applyStaffUpdate(
-                request,
-                unused -> updateResult.setValue("Issue updated."),
+                            @Override
+                            public void onFailure(String error) {
+                                errorMsg.setValue("Failed to update assignment: " + error);
+                            }
+                        }),
+                e -> errorMsg.setValue("Failed to update issue: " + e.getMessage())
+        );
+    }
+
+    private void applyRemainingStaffUpdate(String issueId,
+                                           IssueStatus current,
+                                           String newStatus,
+                                           String assignedStaff,
+                                           String staffNote,
+                                           UserAccountModel user) {
+        issueRepository.updateStaffUpdate(
+                issueId,
+                staffNote,
+                unused -> {
+                    List<com.google.android.gms.tasks.Task<?>> tasks = new java.util.ArrayList<>();
+
+                    if (current.getDisplayName() != null
+                            && !current.getDisplayName().equals(newStatus)) {
+                        UpdateModel statusChange = new UpdateModel(
+                                user.getUsername(),
+                                "Status changed from " + current.getDisplayName()
+                                        + " to " + newStatus,
+                                UpdateModel.UpdateType.STATUS_CHANGE
+                        );
+                        tasks.add(issueRepository.addUpdateTask(issueId, statusChange));
+                    }
+
+                    String trimmedAssignedStaff = assignedStaff == null ? "" : assignedStaff.trim();
+                    if (!trimmedAssignedStaff.isEmpty()) {
+                        UpdateModel assignmentNote = new UpdateModel(
+                                user.getUsername(),
+                                "Assigned staff changed to " + trimmedAssignedStaff,
+                                UpdateModel.UpdateType.STAFF_NOTE
+                        );
+                        tasks.add(issueRepository.addUpdateTask(issueId, assignmentNote));
+                    }
+
+                    String trimmedStaffUpdate = staffNote == null ? "" : staffNote.trim();
+                    if (!trimmedStaffUpdate.isEmpty()) {
+                        UpdateModel note = new UpdateModel(
+                                user.getUsername(),
+                                trimmedStaffUpdate,
+                                UpdateModel.UpdateType.STAFF_NOTE
+                        );
+                        tasks.add(issueRepository.addUpdateTask(issueId, note));
+                    }
+
+                    if (tasks.isEmpty()) {
+                        updateResult.setValue("Issue updated.");
+                        return;
+                    }
+
+                    com.google.android.gms.tasks.Tasks.whenAllComplete(tasks)
+                            .addOnSuccessListener(results -> updateResult.setValue("Issue updated."))
+                            .addOnFailureListener(
+                                    e -> errorMsg.setValue("Failed to update issue: "
+                                            + e.getMessage())
+                            );
+                },
                 e -> errorMsg.setValue("Failed to update issue: " + e.getMessage())
         );
     }

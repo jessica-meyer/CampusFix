@@ -119,17 +119,22 @@
                 android:layout_marginTop="4dp" />
 
             <Spinner
+                android:id="@+id/spinnerStaffFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <Spinner
                 android:id="@+id/spinnerStaffStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp" />
 
-            <EditText
-                android:id="@+id/etAssignedStaff"
+            <Spinner
+                android:id="@+id/spinnerAssignedStaff"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="Assigned staff" />
+                android:layout_marginTop="10dp" />
 
             <EditText
                 android:id="@+id/etStaffUpdate"
