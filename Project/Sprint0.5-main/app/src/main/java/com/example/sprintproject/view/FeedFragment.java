@@ -34,11 +34,7 @@ public class FeedFragment extends Fragment {
     private List<IssueModel> issueList = new ArrayList<>();
 
     public FeedFragment() {
-
-    }
-
-    public static FeedFragment newInstance() {
-        return new FeedFragment();
+        // basic constructor
     }
 
     @Override
@@ -67,16 +63,12 @@ public class FeedFragment extends Fragment {
 
         issueAdapter = new IssueAdapter(
                 new ArrayList<>(),
-                new IssueAdapter.OnIssueClickListener() {
-                    @Override
-                    public void onIssueClick(IssueModel issue) {
-                        expandedIssueId = issue.getDocumentId();
-                        detailViewModel.startListeningForUpdates(issue.getDocumentId());
-                    }
+                issue -> {
+                    expandedIssueId = issue.getDocumentId();
+                    detailViewModel.startListeningForUpdates(issue.getDocumentId());
                 },
-                (issue, comment, staffNote, changeStatus) -> {
-                    detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
-                }
+                (issue, comment, staffNote, changeStatus) ->
+                        detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus)
         );
         recyclerView.setAdapter(issueAdapter);
 
@@ -138,6 +130,7 @@ public class FeedFragment extends Fragment {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+                // do nothing
             }
         });
     }

@@ -4,8 +4,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.widget.AppCompatSpinner;
@@ -29,21 +27,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CreateFragment extends Fragment {
-    private CreateViewModel createViewModel;
     private ImageView imagePreview;
     private Uri selectedImageUri;
-    private ActivityResultLauncher<Intent> imageLauncher;
-
-    public CreateFragment() {
-
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        setImageLauncher();
-    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -55,7 +40,7 @@ public class CreateFragment extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        createViewModel = new ViewModelProvider(this).get(CreateViewModel.class);
+        CreateViewModel createViewModel = new ViewModelProvider(this).get(CreateViewModel.class);
 
         EditText titleInput = view.findViewById(R.id.etTitle);
         AppCompatSpinner categoryInput = view.findViewById(R.id.etCategory);
@@ -66,91 +51,98 @@ public class CreateFragment extends Fragment {
         Button selectImageBtn = view.findViewById(R.id.selectImageBtn);
         imagePreview = view.findViewById(R.id.imagePreview);
 
+        ActivityResultLauncher<Intent> imageLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    try {
+                        Uri imageUri = result.getData().getData();
+                        selectedImageUri = imageUri;
+                        imagePreview.setImageURI(imageUri);
+                        imagePreview.setVisibility(View.VISIBLE);
+                    } catch (NullPointerException e) {
+                        Toast.makeText(getContext(), "Failed to load image",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+
         selectImageBtn.setOnClickListener(v -> {
             Intent intent = new Intent(MediaStore.ACTION_PICK_IMAGES);
             imageLauncher.launch(intent);
         });
 
-        Button submitButton = view.findViewById(R.id.CreateIssueBtn);
-        submitButton.setOnClickListener(v -> {
-            String title = titleInput.getText().toString().trim();
-            String category = categoryInput.getSelectedItem().toString().trim();
-            String priority = priorityInput.getSelectedItem().toString().trim();
-            String location = locationInput.getText().toString().trim();
-            String description = descriptionInput.getText().toString().trim();
+        createViewModel.getSubmissionSuccess().observe(getViewLifecycleOwner(), success -> {
+            if (success != null && success) {
+                titleInput.setText("");
+                descriptionInput.setText("");
+                categoryInput.setSelection(0);
+                priorityInput.setSelection(0);
+                locationInput.setText("");
+                imagePreview.setVisibility(View.GONE);
+                selectedImageUri = null;
 
-            if (title.isEmpty() || category.isEmpty() || priority.isEmpty()
-                    || location.isEmpty() || description.isEmpty()) {
-                Toast.makeText(getContext(), "Please fill in all fields",
-                        Toast.LENGTH_SHORT).show();
-                return;
+                Toast.makeText(getContext(), "Issue submitted!", Toast.LENGTH_SHORT).show();
             }
-
-            Map<String, Object> issueData = new HashMap<>();
-            issueData.put("title", title);
-            issueData.put("category", category);
-            issueData.put("priority", priority);
-            issueData.put("location", location);
-            issueData.put("description", description);
-            issueData.put("status", "Open");
-
-            String username = UserAccountModel.getInstance().getUsername();
-            issueData.put("creatorUserName", username);
-
-            if (selectedImageUri != null) {
-                ImgBB.uploadImage(requireContext(), selectedImageUri,
-                        new ImgBB.UploadCallback() {
-                            @Override
-                            public void onSuccess(String imageUrl) {
-                                issueData.put("imageUrl", imageUrl);
-                                createViewModel.processSubmission(issueData);
-                            }
-
-                            @Override
-                            public void onFailure(String error) {
-                                Toast.makeText(getContext(),
-                                        "Image upload failed: " + error,
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        });
-            } else {
-                createViewModel.processSubmission(issueData);
-                Toast.makeText(getContext(), "Submitting...", Toast.LENGTH_SHORT).show();
-            }
-
-            createViewModel.getSubmissionSuccess().observe(getViewLifecycleOwner(), success -> {
-                if (success != null && success) {
-                    titleInput.setText("");
-                    descriptionInput.setText("");
-                    categoryInput.setSelection(0);
-                    priorityInput.setSelection(0);
-                    locationInput.setText("");
-                    imagePreview.setVisibility(View.GONE);
-                    selectedImageUri = null;
-
-                    Toast.makeText(getContext(), "Issue submitted!", Toast.LENGTH_SHORT).show();
-                }
-            });
         });
+
+        Button submitButton = view.findViewById(R.id.CreateIssueBtn);
+        submitButton.setOnClickListener(v -> handleSubmit(
+                titleInput, categoryInput, priorityInput, locationInput, descriptionInput,
+                createViewModel
+        ));
     }
 
-    private void setImageLauncher() {
-        imageLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                new ActivityResultCallback<ActivityResult>() {
-                    @Override
-                    public void onActivityResult(ActivityResult result) {
-                        try {
-                            Uri imageUri = result.getData().getData();
-                            selectedImageUri = imageUri;
-                            imagePreview.setImageURI(imageUri);
-                            imagePreview.setVisibility(View.VISIBLE);
-                        } catch (Exception e) {
-                            Toast.makeText(getContext(), "Failed to load image",
+    private void handleSubmit(EditText titleInput, AppCompatSpinner categoryInput,
+                              AppCompatSpinner priorityInput, EditText locationInput,
+                              EditText descriptionInput, CreateViewModel createViewModel) {
+        String title = titleInput.getText().toString().trim();
+        String category = categoryInput.getSelectedItem().toString().trim();
+        String priority = priorityInput.getSelectedItem().toString().trim();
+        String location = locationInput.getText().toString().trim();
+        String description = descriptionInput.getText().toString().trim();
+
+        if (title.isEmpty() || category.isEmpty() || priority.isEmpty()
+                || location.isEmpty() || description.isEmpty()) {
+            Toast.makeText(getContext(), "Please fill in all fields",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Map<String, Object> issueData = buildIssueData(title, category,
+                                                       priority, location, description);
+
+        if (selectedImageUri != null) {
+            ImgBB.uploadImage(requireContext(), selectedImageUri,
+                    new ImgBB.UploadCallback() {
+                        @Override
+                        public void onSuccess(String imageUrl) {
+                            issueData.put("imageUrl", imageUrl);
+                            createViewModel.processSubmission(issueData);
+                        }
+
+                        @Override
+                        public void onFailure(String error) {
+                            Toast.makeText(getContext(),
+                                    "Image upload failed: " + error,
                                     Toast.LENGTH_SHORT).show();
                         }
-                    }
-                }
-        );
+                    });
+        } else {
+            createViewModel.processSubmission(issueData);
+            Toast.makeText(getContext(), "Submitting...", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private Map<String, Object> buildIssueData(String title, String category, String priority,
+                                               String location, String description) {
+        Map<String, Object> issueData = new HashMap<>();
+        issueData.put("title", title);
+        issueData.put("category", category);
+        issueData.put("priority", priority);
+        issueData.put("location", location);
+        issueData.put("description", description);
+        issueData.put("status", "Open");
+        issueData.put("creatorUserName", UserAccountModel.getInstance().getUsername());
+        return issueData;
     }
 }

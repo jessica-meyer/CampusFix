@@ -4,11 +4,6 @@ import com.google.firebase.firestore.Exclude;
 import java.util.List;
 
 public class IssueModel {
-    private String issueType;
-    private String dataCreated;
-    private String dataResolved;
-    private String issueUpdate;
-
     private String category;
     private String description;
     private String location;
@@ -28,9 +23,6 @@ public class IssueModel {
     private String assignedStaff;
 
     private String staffUpdate;
-
-    public IssueModel() {
-    }
 
     public String getCategory() {
         return category;

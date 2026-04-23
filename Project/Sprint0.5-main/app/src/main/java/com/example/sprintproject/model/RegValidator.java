@@ -34,17 +34,19 @@ public class RegValidator {
 
     private static List<ValidationStrategy> buildEmailStrategies() {
         List<ValidationStrategy> emailStrategies = new ArrayList<>();
-        emailStrategies.add(new NotNullStrategy("Email"));
-        emailStrategies.add(new NotEmptyStrategy("Email"));
-        emailStrategies.add(new NoWhitespaceStrategy("Email"));
+        final String email = "Email";
+        emailStrategies.add(new NotNullStrategy(email));
+        emailStrategies.add(new NotEmptyStrategy(email));
+        emailStrategies.add(new NoWhitespaceStrategy(email));
         return emailStrategies;
     }
 
     private static List<ValidationStrategy> buildPasswordStrategies() {
         List<ValidationStrategy> passwordStrategies = new ArrayList<>();
-        passwordStrategies.add(new NotNullStrategy("Password"));
-        passwordStrategies.add(new NotEmptyStrategy("Password"));
-        passwordStrategies.add(new NoWhitespaceStrategy("Password"));
+        final String password = "Password";
+        passwordStrategies.add(new NotNullStrategy(password));
+        passwordStrategies.add(new NotEmptyStrategy(password));
+        passwordStrategies.add(new NoWhitespaceStrategy(password));
         return passwordStrategies;
     }
 

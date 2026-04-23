@@ -18,12 +18,14 @@ import java.util.Map;
 
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-
     private ListenerRegistration issuesListener;
+    private final String issues = "issues";
+    private final String updates = "updates";
+    private final String status = "status";
 
     public void listenForIssues(EventListener<QuerySnapshot> listener) {
         removeIssuesListener();
-        issuesListener = db.collection("issues")
+        issuesListener = db.collection(issues)
                 .addSnapshotListener(listener);
     }
 
@@ -36,7 +38,7 @@ public class IssueRepository {
 
     public void addIssueToFirestore(Map<String, Object> issueData,
                                     OnCompleteListener<Void> listener) {
-        db.collection("issues")
+        db.collection(issues)
                 .document()
                 .set(issueData)
                 .addOnCompleteListener(listener);
@@ -44,7 +46,7 @@ public class IssueRepository {
 
     public void getIssues(OnSuccessListener<QuerySnapshot> onSuccess,
                           OnFailureListener onFailure) {
-        db.collection("issues")
+        db.collection(issues)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
@@ -59,9 +61,9 @@ public class IssueRepository {
 
     public void getIssueUpdates(String issueId, OnSuccessListener<QuerySnapshot> onSuccess,
                                 OnFailureListener onFailure) {
-        db.collection("issues")
+        db.collection(issues)
                 .document(issueId)
-                .collection("updates")
+                .collection(updates)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
@@ -75,8 +77,8 @@ public class IssueRepository {
     }
 
     public void addUpdateToFirestore(String issueId, UpdateModel update) {
-        db.collection("issues").document(issueId)
-                .collection("updates")
+        db.collection(issues).document(issueId)
+                .collection(updates)
                 .add(update);
     }
 
@@ -85,11 +87,11 @@ public class IssueRepository {
         com.google.firebase.firestore.WriteBatch batch = db.batch();
 
         com.google.firebase.firestore.DocumentReference issueRef =
-                db.collection("issues").document(issueId);
-        batch.update(issueRef, "status", newStatus);
+                db.collection(issues).document(issueId);
+        batch.update(issueRef, status, newStatus);
 
         com.google.firebase.firestore.DocumentReference historyRef =
-                issueRef.collection("updates").document();
+                issueRef.collection(updates).document();
 
         UpdateModel historyEntry = new UpdateModel(
                 staffName,
@@ -103,9 +105,9 @@ public class IssueRepository {
     }
     public void updateIssueStatus(String issueId, IssueStatus newStatus, String author,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection("issues")
+        db.collection(issues)
                 .document(issueId)
-                .update("status", newStatus.getDisplayName())
+                .update(status, newStatus.getDisplayName())
                 .addOnSuccessListener(unused -> {
                     UpdateModel statusChange = new UpdateModel(
                             author,
@@ -119,9 +121,9 @@ public class IssueRepository {
 
     public void addUpdate(String issueId, UpdateModel updateModel,
                           OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection("issues")
+        db.collection(issues)
                 .document(issueId)
-                .collection("updates")
+                .collection(updates)
                 .document()
                 .set(updateModel)
                 .addOnSuccessListener(onSuccess)
@@ -129,9 +131,9 @@ public class IssueRepository {
     }
 
     private Task<Void> addUpdateTask(String issueId, UpdateModel update) {
-        return db.collection("issues")
+        return db.collection(issues)
                 .document(issueId)
-                .collection("updates")
+                .collection(updates)
                 .add(update)
                 .continueWith(task -> null);
     }
@@ -146,11 +148,11 @@ public class IssueRepository {
                 ? "" : request.getStaffUpdate().trim();
 
         Map<String, Object> issueFields = new HashMap<>();
-        issueFields.put("status", request.getNewStatus());
+        issueFields.put(status, request.getNewStatus());
         issueFields.put("assignedStaff", trimmedAssignedStaff);
         issueFields.put("staffUpdate", trimmedStaffUpdate);
 
-        db.collection("issues")
+        db.collection(issues)
                 .document(request.getIssueId())
                 .update(issueFields)
                 .addOnSuccessListener(unused -> {
