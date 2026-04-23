@@ -15,7 +15,7 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodel.AccountViewModel;
 
 public class AccountActivity extends AppCompatActivity {
-    private final String tag = "accountActivity";
+    private static final String TAG = "accountActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -55,29 +55,29 @@ public class AccountActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        Log.d(tag, "onStart Called");
+        Log.d(TAG, "onStart Called");
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        Log.d(tag, "onResume Called");
+        Log.d(TAG, "onResume Called");
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        Log.d(tag, "onPause Called");
+        Log.d(TAG, "onPause Called");
     }
     @Override
     protected void onStop() {
         super.onStop();
-        Log.d(tag, "onStop Called");
+        Log.d(TAG, "onStop Called");
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        Log.d(tag, "onDestroy Called");
+        Log.d(TAG, "onDestroy Called");
     }
 }

@@ -17,6 +17,7 @@ public class AuthenticationModel {
     private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
     private final FirebaseDatabase database = FirebaseDatabase.getInstance();
     private final DatabaseReference db = database.getReference();
+    private final String users = "users";
 
     private AuthenticationModel() {
     }
@@ -43,7 +44,7 @@ public class AuthenticationModel {
                                     isAdmin
                             );
 
-                            db.child("users").child(user.getUid()).setValue(account);
+                            db.child(users).child(user.getUid()).setValue(account);
 
                             UserAccountModel.setCurrentUser(
                                     user.getEmail(), password, user.getUid(), userName, isAdmin
@@ -92,7 +93,7 @@ public class AuthenticationModel {
             return;
         }
 
-        db.child("users")
+        db.child(users)
                 .child(user.getUid())
                 .get()
                 .addOnSuccessListener(snapshot -> {
@@ -109,7 +110,7 @@ public class AuthenticationModel {
             return;
         }
 
-        db.child("users").child(user.getUid()).get()
+        db.child(users).child(user.getUid()).get()
                 .addOnSuccessListener(snapshot -> {
                     String email = snapshot.child("email").getValue(String.class);
                     String uid = readUserId(snapshot);

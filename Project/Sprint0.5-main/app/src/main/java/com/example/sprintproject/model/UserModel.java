@@ -5,8 +5,6 @@ public class UserModel {
     private String birthDate;
     private String contactInfo;
 
-    public UserModel() { }
-
     public String getName() {
         return name;
     }
