@@ -157,7 +157,7 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
-    private Task<Void> addUpdateTask(String issueId, UpdateModel update) {
+    public Task<Void> addUpdateTask(String issueId, UpdateModel update) {
         return db.collection(issues)
                 .document(issueId)
                 .collection(updates)
