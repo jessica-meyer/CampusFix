@@ -19,9 +19,9 @@ import java.util.Map;
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private ListenerRegistration issuesListener;
-    private final String issues = "issues";
-    private final String updates = "updates";
-    private final String status = "status";
+    private static final String issues = "issues";
+    private static final String updates = "updates";
+    private static final String status = "status";
 
     public void listenForIssues(EventListener<QuerySnapshot> listener) {
         removeIssuesListener();
@@ -128,7 +128,7 @@ public class IssueRepository {
         issueFields.put("assignedStaffId", assignedStaffId == null ? "" : assignedStaffId);
         issueFields.put("assignedStaff", assignedStaffName == null ? "" : assignedStaffName);
 
-        db.collection("issues")
+        db.collection(issues)
                 .document(issueId)
                 .update(issueFields)
                 .addOnSuccessListener(onSuccess)
@@ -139,7 +139,7 @@ public class IssueRepository {
                                   String staffUpdate,
                                   OnSuccessListener<Void> onSuccess,
                                   OnFailureListener onFailure) {
-        db.collection("issues")
+        db.collection(issues)
                 .document(issueId)
                 .update("staffUpdate", staffUpdate == null ? "" : staffUpdate)
                 .addOnSuccessListener(onSuccess)
@@ -157,7 +157,7 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
-    private Task<Void> addUpdateTask(String issueId, UpdateModel update) {
+    public Task<Void> addUpdateTask(String issueId, UpdateModel update) {
         return db.collection(issues)
                 .document(issueId)
                 .collection(updates)
