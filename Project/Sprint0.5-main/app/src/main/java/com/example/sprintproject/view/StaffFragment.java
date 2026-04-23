@@ -96,9 +96,11 @@ public class StaffFragment extends Fragment {
     }
 
     private void observeViewModels() {
-        staffViewModel.getIssueList().observe(getViewLifecycleOwner(), this::handleIssueListChanged);
+        staffViewModel.getIssueList().observe(getViewLifecycleOwner(),
+                this::handleIssueListChanged);
         staffViewModel.getErrorMessage().observe(getViewLifecycleOwner(), this::showToastIfNotNull);
-        issueDetailViewModel.getErrorMessage().observe(getViewLifecycleOwner(), this::showToastIfNotNull);
+        issueDetailViewModel.getErrorMessage().observe(getViewLifecycleOwner(),
+                this::showToastIfNotNull);
     }
 
     private void setupListeners() {
