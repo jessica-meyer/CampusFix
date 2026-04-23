@@ -2,8 +2,14 @@ package com.example.sprintproject.model;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 public class AuthenticationModel {
@@ -89,11 +95,9 @@ public class AuthenticationModel {
 
         db.child(users)
                 .child(user.getUid())
-                .child("admin")
                 .get()
                 .addOnSuccessListener(snapshot -> {
-                    Boolean value = snapshot.getValue(Boolean.class);
-                    callback.onResult(Boolean.TRUE.equals(value));
+                    callback.onResult(readIsAdmin(snapshot));
                 })
                 .addOnFailureListener(e -> callback.onResult(false));
     }
@@ -102,18 +106,60 @@ public class AuthenticationModel {
         FirebaseUser user = mAuth.getCurrentUser();
 
         if (user == null) {
-            callback.onResult(null, null, null);
+            callback.onResult(null, null, null, false);
             return;
         }
 
         db.child(users).child(user.getUid()).get()
                 .addOnSuccessListener(snapshot -> {
                     String email = snapshot.child("email").getValue(String.class);
-                    String uid = snapshot.child("uid").getValue(String.class);
-                    String userName = snapshot.child("username").getValue(String.class);
-                    callback.onResult(email, uid, userName);
+                    String uid = readUserId(snapshot);
+                    String userName = readUsername(snapshot);
+                    callback.onResult(email, uid, userName, readIsAdmin(snapshot));
                 })
-                .addOnFailureListener(e -> callback.onResult(null, null, null));
+                .addOnFailureListener(e -> callback.onResult(null, null, null, false));
+    }
+
+    public void loadStaffMembers(StaffMembersCallback callback) {
+        db.child("users")
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    List<UserAccountModel> staffMembers = new ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        if (!readIsAdmin(child)) {
+                            continue;
+                        }
+
+                        UserAccountModel account = buildUserAccount(child);
+                        staffMembers.add(account);
+                    }
+                    callback.onResult(staffMembers);
+                })
+                .addOnFailureListener(e -> callback.onResult(new ArrayList<>()));
+    }
+
+    public void updateAssignedIssueForStaff(String previousStaffId,
+                                            String newStaffId,
+                                            String issueId,
+                                            SimpleCallback callback) {
+        Map<String, Object> updates = new HashMap<>();
+
+        if (previousStaffId != null && !previousStaffId.trim().isEmpty()) {
+            updates.put("users/" + previousStaffId + "/assignedIssueIds/" + issueId, null);
+        }
+
+        if (newStaffId != null && !newStaffId.trim().isEmpty()) {
+            updates.put("users/" + newStaffId + "/assignedIssueIds/" + issueId, true);
+        }
+
+        if (updates.isEmpty()) {
+            callback.onSuccess();
+            return;
+        }
+
+        db.updateChildren(updates)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
     }
 
 
@@ -130,6 +176,70 @@ public class AuthenticationModel {
 
 
     public interface UserDataCallback {
-        void onResult(String email, String uid, String userName);
+        void onResult(String email, String uid, String userName, boolean isAdmin);
+    }
+
+    public interface StaffMembersCallback {
+        void onResult(List<UserAccountModel> staffMembers);
+    }
+
+    public interface SimpleCallback {
+        void onSuccess();
+        void onFailure(String error);
+    }
+
+    private UserAccountModel buildUserAccount(DataSnapshot snapshot) {
+        UserAccountModel account = new UserAccountModel();
+        account.setEmail(snapshot.child("email").getValue(String.class));
+        account.setUserId(readUserId(snapshot));
+        account.setUsername(readUsername(snapshot));
+        account.setAdmin(readIsAdmin(snapshot));
+
+        DataSnapshot assignedIssuesSnapshot = snapshot.child("assignedIssueIds");
+        if (assignedIssuesSnapshot.exists()) {
+            Map<String, Boolean> assignedIssueIds = new HashMap<>();
+            for (DataSnapshot child : assignedIssuesSnapshot.getChildren()) {
+                Boolean assigned = child.getValue(Boolean.class);
+                assignedIssueIds.put(child.getKey(), Boolean.TRUE.equals(assigned));
+            }
+            account.setAssignedIssueIds(assignedIssueIds);
+        }
+
+        return account;
+    }
+
+    private String readUserId(DataSnapshot snapshot) {
+        String userId = snapshot.child("userId").getValue(String.class);
+        if (userId == null || userId.trim().isEmpty()) {
+            userId = snapshot.child("uid").getValue(String.class);
+        }
+        if (userId == null || userId.trim().isEmpty()) {
+            userId = snapshot.getKey();
+        }
+        return userId;
+    }
+
+    private String readUsername(DataSnapshot snapshot) {
+        String userName = snapshot.child("username").getValue(String.class);
+        if (userName == null || userName.trim().isEmpty()) {
+            userName = snapshot.child("userName").getValue(String.class);
+        }
+        if (userName == null || userName.trim().isEmpty()) {
+            userName = snapshot.child("name").getValue(String.class);
+        }
+        if (userName == null || userName.trim().isEmpty()) {
+            userName = readUserId(snapshot);
+        }
+        return userName;
+    }
+
+    private boolean readIsAdmin(DataSnapshot snapshot) {
+        Boolean admin = snapshot.child("admin").getValue(Boolean.class);
+        if (admin != null) {
+            return admin;
+        }
+
+        admin = snapshot.child("isAdmin").getValue(Boolean.class);
+        return Boolean.TRUE.equals(admin);
     }
 }

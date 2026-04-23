@@ -99,16 +99,17 @@ public class AccountViewModel extends ViewModel {
             public void onSuccess() {
                 repository.loadUserData(new AuthenticationModel.UserDataCallback() {
                     @Override
-                    public void onResult(String email, String uid, String uName) {
+                    public void onResult(String email, String uid,
+                                         String uName, boolean isAdmin) {
                         userEmail.setValue(email);
                         userUid.setValue(uid);
                         userName.setValue(uName);
 
                         UserAccountModel.setCurrentUser(
-                                email, null, uid, uName, false
+                                email, null, uid, uName, isAdmin
                         );
 
-                        checkAdminStatus();
+                        AccountViewModel.this.isAdmin.setValue(isAdmin);
 
                         authResult.setValue("success");
                     }
@@ -138,10 +139,13 @@ public class AccountViewModel extends ViewModel {
     public void loadUserData() {
         repository.loadUserData(new AuthenticationModel.UserDataCallback() {
             @Override
-            public void onResult(String email, String uid, String uName) {
+            public void onResult(String email, String uid,
+                                 String uName, boolean isAdmin) {
                 userEmail.setValue(email);
                 userUid.setValue(uid);
                 userName.setValue(uName);
+                AccountViewModel.this.isAdmin.setValue(isAdmin);
+                UserAccountModel.setCurrentUser(email, null, uid, uName, isAdmin);
             }
         });
     }

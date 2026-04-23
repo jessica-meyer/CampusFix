@@ -24,6 +24,8 @@ public class IssueModel {
 
     private String staffUpdate;
 
+    private String assignedStaffId;
+
     public String getCategory() {
         return category;
     }
@@ -66,6 +68,10 @@ public class IssueModel {
 
     public String getAssignedStaff() {
         return assignedStaff;
+    }
+
+    public String getAssignedStaffId() {
+        return assignedStaffId;
     }
 
     public String getStaffUpdate() {

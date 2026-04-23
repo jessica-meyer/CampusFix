@@ -1,5 +1,8 @@
 package com.example.sprintproject.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class UserAccountModel {
     private static UserAccountModel userAccountModelInstance;
 
@@ -8,6 +11,9 @@ public class UserAccountModel {
     private String password;
     private String userId;
     private boolean isAdmin;
+
+    private Map<String, Boolean> assignedIssueIds = new HashMap<>();
+
 
     public UserAccountModel() { }
 
@@ -62,6 +68,14 @@ public class UserAccountModel {
         return isAdmin;
     }
 
+    public Map<String, Boolean> getAssignedIssueIds() {
+        return assignedIssueIds == null ? new HashMap<>() : assignedIssueIds;
+    }
+
+    public boolean hasAssignedIssue(String issueId) {
+        return issueId != null && Boolean.TRUE.equals(getAssignedIssueIds().get(issueId));
+    }
+
     public void setEmail(String email) {
         this.email = email;
     }
@@ -80,5 +94,9 @@ public class UserAccountModel {
 
     public void setAdmin(boolean isAdmin) {
         this.isAdmin = isAdmin;
+    }
+
+    public void setAssignedIssueIds(Map<String, Boolean> assignedIssueIds) {
+        this.assignedIssueIds = assignedIssueIds == null ? new HashMap<>() : assignedIssueIds;
     }
 }

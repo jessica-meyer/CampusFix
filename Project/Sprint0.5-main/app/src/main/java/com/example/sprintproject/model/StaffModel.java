@@ -7,9 +7,11 @@ import java.util.List;
 
 public class StaffModel {
     private final IssueRepository issueRepository;
+    private final AuthenticationModel authenticationModel;
 
     public StaffModel() {
         issueRepository = new IssueRepository();
+        authenticationModel = AuthenticationModel.getInstance();
     }
     public void startListeningForIssues(OnIssuesChangedListener listener) {
         issueRepository.listenForIssues((querySnapshot, error) -> {
@@ -36,9 +38,17 @@ public class StaffModel {
         issueRepository.removeIssuesListener();
     }
 
+    public void loadStaffMembers(OnStaffMembersLoadedListener listener) {
+        authenticationModel.loadStaffMembers(listener::onSuccess);
+    }
+
     public interface OnIssuesChangedListener {
         void onSuccess(List<IssueModel> issues);
         void onFailure(Exception e);
+    }
+
+    public interface OnStaffMembersLoadedListener {
+        void onSuccess(List<UserAccountModel> staffMembers);
     }
 
 }
