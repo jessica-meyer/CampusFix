@@ -71,58 +71,95 @@ public class StaffFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        bindViews(view);
+        setupRecyclerView();
+        observeViewModels();
+        setupListeners();
+
+        staffViewModel.startListening();
+    }
+
+    private void bindViews(@NonNull View view) {
         recyclerView = view.findViewById(R.id.recyclerViewStaffIssues);
         emptyText = view.findViewById(R.id.emptyStaffText);
-
         selectedIssueTitle = view.findViewById(R.id.tvSelectedIssueTitle);
         statusSpinner = view.findViewById(R.id.spinnerStaffStatus);
         assignedStaffEditText = view.findViewById(R.id.etAssignedStaff);
         staffUpdateEditText = view.findViewById(R.id.etStaffUpdate);
         updateButton = view.findViewById(R.id.btnUpdateStaff);
+    }
 
+    private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-
         staffIssueAdapter = new StaffIssueAdapter(new ArrayList<>(), this::populateEditorForIssue);
         recyclerView.setAdapter(staffIssueAdapter);
-
-        staffViewModel.getIssueList().observe(getViewLifecycleOwner(), issues -> {
-            if (issues == null || issues.isEmpty()) {
-                recyclerView.setVisibility(View.GONE);
-                emptyText.setVisibility(View.VISIBLE);
-            } else {
-                recyclerView.setVisibility(View.VISIBLE);
-                emptyText.setVisibility(View.GONE);
-                staffIssueAdapter.updateList(issues);
-
-                if (selectedIssue != null) {
-                    for (IssueModel issue : issues) {
-                        if (selectedIssue.getDocumentId() != null
-                                && selectedIssue.getDocumentId().equals(issue.getDocumentId())) {
-                            selectedIssue = issue;
-                            populateEditorForIssue(issue);
-                            break;
-                        }
-                    }
-                }
-            }
-        });
-
-        staffViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
-            if (error != null) {
-                Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        issueDetailViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
-            if (error != null) {
-                Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        updateButton.setOnClickListener(v -> saveSelectedIssueChanges());
-
-        staffViewModel.startListening();
     }
+
+    private void observeViewModels() {
+        staffViewModel.getIssueList().observe(getViewLifecycleOwner(), this::handleIssueListChanged);
+        staffViewModel.getErrorMessage().observe(getViewLifecycleOwner(), this::showToastIfNotNull);
+        issueDetailViewModel.getErrorMessage().observe(getViewLifecycleOwner(), this::showToastIfNotNull);
+    }
+
+    private void setupListeners() {
+        updateButton.setOnClickListener(v -> saveSelectedIssueChanges());
+    }
+
+    private void handleIssueListChanged(List<IssueModel> issues) {
+        if (issues == null || issues.isEmpty()) {
+            showEmptyState();
+            return;
+        }
+
+        showIssueList(issues);
+        refreshSelectedIssue(issues);
+    }
+
+    private void showEmptyState() {
+        recyclerView.setVisibility(View.GONE);
+        emptyText.setVisibility(View.VISIBLE);
+    }
+
+    private void showIssueList(List<IssueModel> issues) {
+        recyclerView.setVisibility(View.VISIBLE);
+        emptyText.setVisibility(View.GONE);
+        staffIssueAdapter.updateList(issues);
+    }
+
+    private void refreshSelectedIssue(List<IssueModel> issues) {
+        if (selectedIssue == null) {
+            return;
+        }
+
+        IssueModel updatedIssue = findMatchingSelectedIssue(issues);
+        if (updatedIssue != null) {
+            selectedIssue = updatedIssue;
+            populateEditorForIssue(updatedIssue);
+        }
+    }
+
+    @Nullable
+    private IssueModel findMatchingSelectedIssue(List<IssueModel> issues) {
+        String selectedIssueId = selectedIssue.getDocumentId();
+        if (selectedIssueId == null) {
+            return null;
+        }
+
+        for (IssueModel issue : issues) {
+            if (selectedIssueId.equals(issue.getDocumentId())) {
+                return issue;
+            }
+        }
+
+        return null;
+    }
+
+    private void showToastIfNotNull(@Nullable String message) {
+        if (message != null) {
+            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+        }
+    }
+
 
     private void setupStatusSpinner(List<String> statusesToShow) {
         allowedStatuses = statusesToShow;
