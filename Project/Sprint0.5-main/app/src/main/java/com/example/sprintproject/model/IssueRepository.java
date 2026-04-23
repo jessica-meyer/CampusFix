@@ -117,6 +117,33 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
+    public void updateAssignedStaff(String issueId,
+                                    String assignedStaffId,
+                                    String assignedStaffName,
+                                    OnSuccessListener<Void> onSuccess,
+                                    OnFailureListener onFailure) {
+        Map<String, Object> issueFields = new HashMap<>();
+        issueFields.put("assignedStaffId", assignedStaffId == null ? "" : assignedStaffId);
+        issueFields.put("assignedStaff", assignedStaffName == null ? "" : assignedStaffName);
+
+        db.collection("issues")
+                .document(issueId)
+                .update(issueFields)
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public void updateStaffUpdate(String issueId,
+                                  String staffUpdate,
+                                  OnSuccessListener<Void> onSuccess,
+                                  OnFailureListener onFailure) {
+        db.collection("issues")
+                .document(issueId)
+                .update("staffUpdate", staffUpdate == null ? "" : staffUpdate)
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
     public void addUpdate(String issueId, UpdateModel updateModel,
                           OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection("issues")
@@ -128,7 +155,7 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
-    private Task<Void> addUpdateTask(String issueId, UpdateModel update) {
+    public Task<Void> addUpdateTask(String issueId, UpdateModel update) {
         return db.collection("issues")
                 .document(issueId)
                 .collection("updates")

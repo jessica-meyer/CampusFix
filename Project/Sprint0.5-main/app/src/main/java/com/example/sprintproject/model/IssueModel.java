@@ -29,6 +29,8 @@ public class IssueModel {
 
     private String staffUpdate;
 
+    private String assignedStaffId;
+
     public IssueModel() {
     }
 
@@ -74,6 +76,10 @@ public class IssueModel {
 
     public String getAssignedStaff() {
         return assignedStaff;
+    }
+
+    public String getAssignedStaffId() {
+        return assignedStaffId;
     }
 
     public String getStaffUpdate() {
