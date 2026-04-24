@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Create"
+        android:text="@string/nav_menu_text_create"
         android:textSize="30sp"
         android:gravity="center"
         android:fontFamily="serif"
@@ -34,7 +34,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Title:"
+            android:text="@string/frag_create_text_title"
             android:textStyle="bold"
             android:textSize="20dp"/>
 
@@ -48,7 +48,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Category:"
+            android:text="@string/frag_create_text_category"
             android:textStyle="bold"
             android:textSize="20dp"/>
 
@@ -65,7 +65,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Priority:"
+            android:text="@string/frag_create_text_priority"
             android:textStyle="bold"
             android:textSize="20dp"/>
 
@@ -81,7 +81,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Location:"
+            android:text="@string/frag_create_text_location"
             android:textStyle="bold"
             android:textSize="20dp"/>
         <EditText
@@ -96,7 +96,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Description:"
+            android:text="@string/frag_create_text_description"
             android:textStyle="bold"
             android:textSize="20dp"/>
         <EditText
@@ -112,7 +112,7 @@
             android:id="@+id/selectImageBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Upload Photo"
+            android:text="@string/frag_create_button_upload"
             android:layout_marginTop="1dp"/>
 
         <ImageView
@@ -127,7 +127,7 @@
             android:id="@+id/CreateIssueBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Submit"
+            android:text="@string/frag_create_button_submit"
             android:layout_gravity="center"
             />
 

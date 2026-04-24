@@ -12,7 +12,7 @@
         android:id="@+id/tvStaffTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Staff"
+        android:text="@string/nav_menu_text_staff"
         android:textSize="30sp"
         android:gravity="center"
         android:textStyle="bold"
@@ -37,7 +37,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:text="Issue Name"
+            android:text="@string/staff_text_issue_name"
             android:textStyle="bold"
             android:textColor="#000000"
             android:textSize="14sp" />
@@ -46,7 +46,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:text="Assigned Staff"
+            android:text="@string/staff_text_assigned_staff"
             android:textStyle="bold"
             android:textColor="#000000"
             android:textSize="14sp" />
@@ -55,7 +55,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:text="Issue Status"
+            android:text="@string/staff_text_issue_status"
             android:textStyle="bold"
             android:textColor="#000000"
             android:textSize="14sp" />
@@ -65,7 +65,7 @@
         android:id="@+id/emptyStaffText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="No assigned issues found"
+        android:text="@string/staff_text_no_issues_found"
         android:textSize="18sp"
         android:gravity="center"
         android:padding="24dp"
@@ -116,14 +116,14 @@
                 android:id="@+id/tvSelectedIssueLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Selected Issue:"
+                android:text="@string/staff_text_selected_issue"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvSelectedIssueTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tap an issue above to edit it"
+                android:text="@string/staff_text_tap_issue"
                 android:textSize="16sp"
                 android:layout_marginTop="4dp" />
 
@@ -154,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="12dp"
-                android:text="Save Update" />
+                android:text="@string/staff_button_save_update" />
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
