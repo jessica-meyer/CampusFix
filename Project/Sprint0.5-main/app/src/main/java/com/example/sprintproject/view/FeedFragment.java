@@ -17,6 +17,7 @@ import android.widget.Toast;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.viewmodel.FeedViewModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 
@@ -53,71 +54,80 @@ public class FeedFragment extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        detailViewModel = new ViewModelProvider(this).get(IssueDetailViewModel.class);
+        initViewModels();
+        setupViews(view);
+        setupRecycler();
+        setupObservers();
 
+        feedViewModel.loadIssues();
+    }
+
+    private void initViewModels() {
+        detailViewModel = new ViewModelProvider(this).get(IssueDetailViewModel.class);
+    }
+
+    private void setupViews(View view) {
         recyclerView = view.findViewById(R.id.recyclerViewIssues);
         filterSpinner = view.findViewById(R.id.etFilter);
         emptyText = view.findViewById(R.id.emptyText);
+    }
 
+    private void setupRecycler() {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-
-        issueAdapter = new IssueAdapter(
-                new ArrayList<>(),
-                issue -> {
-                    expandedIssueId = issue.getDocumentId();
-                    detailViewModel.startListeningForUpdates(issue.getDocumentId());
-                },
-                (issue, comment, staffNote, changeStatus) ->
-                        detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus)
-        );
+        issueAdapter = new IssueAdapter(new ArrayList<>(), this::onIssueSelected, this::onUpdateSubmitted);
         recyclerView.setAdapter(issueAdapter);
+    }
 
-        detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), updates -> {
-            if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null) {
-                return;
-            }
-            if (updates != null) {
-                boolean found = false;
-                for (IssueModel issue : issueList) {
-                    if (expandedIssueId.equals(issue.getDocumentId())) {
-                        issue.setUpdates(updates);
-                        found = true;
-                        break;
-                    }
-                }
-                if (found) {
-                    issueAdapter.notifyDataSetChanged();
-                }
-            }
-        });
-
-        setupFilter();
-
-        feedViewModel.getIssueList().observe(getViewLifecycleOwner(), issues -> {
-            if (issues == null || issues.isEmpty()) {
-                recyclerView.setVisibility(View.GONE);
-                emptyText.setVisibility(View.VISIBLE);
-            } else {
-                recyclerView.setVisibility(View.VISIBLE);
-                emptyText.setVisibility(View.GONE);
-                this.issueList = issues;
-                issueAdapter.updateList(issues);
-            }
-        });
+    private void setupObservers(){
+        feedViewModel.getIssueList().observe(getViewLifecycleOwner(), this::handleIssueListUpdate);
+        detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), this::handleUpdates);
 
         feedViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
-            if (error != null) {
-                Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
-            }
+            if (error != null) Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
         });
 
         detailViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
-            if (result != null) {
-                Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
-            }
+            if (result != null) Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
         });
+    }
 
-        feedViewModel.loadIssues();
+    private void onIssueSelected(IssueModel issue) {
+        expandedIssueId = issue.getDocumentId();
+        detailViewModel.startListeningForUpdates(issue.getDocumentId());
+    }
+
+    private void onUpdateSubmitted(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
+        detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+    }
+
+    private void handleIssueListUpdate(List<IssueModel> issues) {
+        if (issues == null || issues.isEmpty()) {
+            recyclerView.setVisibility(View.GONE);
+            emptyText.setVisibility(View.VISIBLE);
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            emptyText.setVisibility(View.GONE);
+            this.issueList = issues;
+            issueAdapter.updateList(issues);
+        }
+    }
+
+    private void handleUpdates(List<UpdateModel> updates) {
+        if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null || updates == null) {
+            return;
+        }
+
+        boolean found = false;
+        for (IssueModel issue : issueList) {
+            if (expandedIssueId.equals(issue.getDocumentId())) {
+                issue.setUpdates(updates);
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            issueAdapter.notifyDataSetChanged();
+        }
     }
 
     private void setupFilter() {
