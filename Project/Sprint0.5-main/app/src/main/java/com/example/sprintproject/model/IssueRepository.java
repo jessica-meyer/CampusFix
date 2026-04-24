@@ -19,13 +19,13 @@ import java.util.Map;
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private ListenerRegistration issuesListener;
-    private static final String issues = "issues";
-    private static final String updates = "updates";
-    private static final String status = "status";
+    private static final String ISSUES = "issues";
+    private static final String UPDATES = "updates";
+    private static final String STATUS = "status";
 
     public void listenForIssues(EventListener<QuerySnapshot> listener) {
         removeIssuesListener();
-        issuesListener = db.collection(issues)
+        issuesListener = db.collection(ISSUES)
                 .addSnapshotListener(listener);
     }
 
@@ -38,7 +38,7 @@ public class IssueRepository {
 
     public void addIssueToFirestore(Map<String, Object> issueData,
                                     OnCompleteListener<Void> listener) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document()
                 .set(issueData)
                 .addOnCompleteListener(listener);
@@ -46,7 +46,7 @@ public class IssueRepository {
 
     public void getIssues(OnSuccessListener<QuerySnapshot> onSuccess,
                           OnFailureListener onFailure) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
@@ -61,9 +61,9 @@ public class IssueRepository {
 
     public void getIssueUpdates(String issueId, OnSuccessListener<QuerySnapshot> onSuccess,
                                 OnFailureListener onFailure) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(issueId)
-                .collection(updates)
+                .collection(UPDATES)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
@@ -77,8 +77,8 @@ public class IssueRepository {
     }
 
     public void addUpdateToFirestore(String issueId, UpdateModel update) {
-        db.collection(issues).document(issueId)
-                .collection(updates)
+        db.collection(ISSUES).document(issueId)
+                .collection(UPDATES)
                 .add(update);
     }
 
@@ -87,11 +87,11 @@ public class IssueRepository {
         com.google.firebase.firestore.WriteBatch batch = db.batch();
 
         com.google.firebase.firestore.DocumentReference issueRef =
-                db.collection(issues).document(issueId);
-        batch.update(issueRef, status, newStatus);
+                db.collection(ISSUES).document(issueId);
+        batch.update(issueRef, STATUS, newStatus);
 
         com.google.firebase.firestore.DocumentReference historyRef =
-                issueRef.collection(updates).document();
+                issueRef.collection(UPDATES).document();
 
         UpdateModel historyEntry = new UpdateModel(
                 staffName,
@@ -105,9 +105,9 @@ public class IssueRepository {
     }
     public void updateIssueStatus(String issueId, IssueStatus newStatus, String author,
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(issueId)
-                .update(status, newStatus.getDisplayName())
+                .update(STATUS, newStatus.getDisplayName())
                 .addOnSuccessListener(unused -> {
                     UpdateModel statusChange = new UpdateModel(
                             author,
@@ -128,7 +128,7 @@ public class IssueRepository {
         issueFields.put("assignedStaffId", assignedStaffId == null ? "" : assignedStaffId);
         issueFields.put("assignedStaff", assignedStaffName == null ? "" : assignedStaffName);
 
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(issueId)
                 .update(issueFields)
                 .addOnSuccessListener(onSuccess)
@@ -139,7 +139,7 @@ public class IssueRepository {
                                   String staffUpdate,
                                   OnSuccessListener<Void> onSuccess,
                                   OnFailureListener onFailure) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(issueId)
                 .update("staffUpdate", staffUpdate == null ? "" : staffUpdate)
                 .addOnSuccessListener(onSuccess)
@@ -148,9 +148,9 @@ public class IssueRepository {
 
     public void addUpdate(String issueId, UpdateModel updateModel,
                           OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(issueId)
-                .collection(updates)
+                .collection(UPDATES)
                 .document()
                 .set(updateModel)
                 .addOnSuccessListener(onSuccess)
@@ -158,9 +158,9 @@ public class IssueRepository {
     }
 
     public Task<Void> addUpdateTask(String issueId, UpdateModel update) {
-        return db.collection(issues)
+        return db.collection(ISSUES)
                 .document(issueId)
-                .collection(updates)
+                .collection(UPDATES)
                 .add(update)
                 .continueWith(task -> null);
     }
@@ -175,11 +175,11 @@ public class IssueRepository {
                 ? "" : request.getStaffUpdate().trim();
 
         Map<String, Object> issueFields = new HashMap<>();
-        issueFields.put(status, request.getNewStatus());
+        issueFields.put(STATUS, request.getNewStatus());
         issueFields.put("assignedStaff", trimmedAssignedStaff);
         issueFields.put("staffUpdate", trimmedStaffUpdate);
 
-        db.collection(issues)
+        db.collection(ISSUES)
                 .document(request.getIssueId())
                 .update(issueFields)
                 .addOnSuccessListener(unused -> {

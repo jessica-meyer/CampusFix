@@ -39,6 +39,10 @@
     </string-array>
 
 
+    <!-- Profile - Language Settings -->
+    <string name="profile_text_language_label">Language</string>
+    <string name="profile_toast_language_changed">Language changed</string>
+
     <!--    activity_start_screen    -->
     <string name="start_screen_button_start">Start</string>
     <string name="start_screen_button_quick">Quit</string>

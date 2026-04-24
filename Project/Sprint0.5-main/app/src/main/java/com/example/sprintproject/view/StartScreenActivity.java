@@ -5,13 +5,12 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sprintproject.R;
 
 import androidx.core.splashscreen.SplashScreen;
 
-public class StartScreenActivity extends AppCompatActivity {
+public class StartScreenActivity extends BaseActivity {
     private final String tag = "StartScreenActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {

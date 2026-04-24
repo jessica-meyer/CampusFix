@@ -9,45 +9,24 @@ import androidx.lifecycle.ViewModelProvider;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.Toast;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.util.LanguageManager;
 import com.example.sprintproject.viewmodel.AccountViewModel;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link ProfileFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class ProfileFragment extends Fragment {
-
-    // Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
     public ProfileFragment() {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment ProfileFragment.
-     */
-    // Rename and change types and number of parameters
-    public static ProfileFragment newInstance(String param1, String param2) {
+    public static ProfileFragment newInstance() {
         ProfileFragment fragment = new ProfileFragment();
         Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
         fragment.setArguments(args);
         return fragment;
     }
@@ -55,10 +34,6 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
     }
 
     @Override
@@ -73,7 +48,63 @@ public class ProfileFragment extends Fragment {
             startActivity(intent);
         });
 
+        setupLanguageSpinner(view);
+
         // Inflate the layout for this fragment
         return view;
+    }
+
+    private void setupLanguageSpinner(View rootView) {
+        Spinner languageSpinner = rootView.findViewById(R.id.profileLanguageSpinner);
+        LanguageManager.SupportedLanguage[] languages = LanguageManager.getSupportedLanguages();
+
+        String[] displayNames = new String[languages.length];
+        for (int i = 0; i < languages.length; i++) {
+            displayNames[i] = languages[i].getDisplayName();
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                displayNames
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        languageSpinner.setAdapter(adapter);
+
+        int savedIndex = LanguageManager.getSavedLanguageIndex(requireContext());
+        languageSpinner.setSelection(savedIndex);
+
+
+        languageSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedCode = languages[position].getCode();
+                String currentCode = LanguageManager.getSavedLanguageCode(requireContext());
+
+                if (selectedCode.equals(currentCode)) {
+                    return;
+                }
+
+                LanguageManager.saveLanguageCode(requireContext(), selectedCode);
+
+                Toast.makeText(requireContext(),
+                        R.string.profile_toast_language_changed,
+                        Toast.LENGTH_SHORT).show();
+
+                restartApp();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // do nothing
+            }
+        });
+    }
+
+    private void restartApp() {
+        Intent intent = new Intent(requireContext(), SplashActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        requireActivity().finish();
     }
 }

@@ -1,6 +1,5 @@
 package com.example.sprintproject.view;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -15,7 +14,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.core.splashscreen.SplashScreen;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
     private final String tag = "MainActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
