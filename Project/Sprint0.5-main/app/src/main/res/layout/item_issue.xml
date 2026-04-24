@@ -121,7 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="12dp"
-                android:text="Add Update"/>
+                android:text="@string/item_button_add_update"/>
 
             <LinearLayout
                 android:id="@+id/updateFormLayout"
@@ -149,7 +149,7 @@
                         android:id="@+id/changeStatusButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Change Status"/>
+                        android:text="@string/item_button_change_status"/>
 
                     <EditText
                         android:id="@+id/staffNoteInput"
@@ -166,7 +166,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
                     android:layout_marginTop="12dp"
-                    android:text="Submit"/>
+                    android:text="@string/item_button_submit"/>
 
             </LinearLayout>
 

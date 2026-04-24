@@ -1,0 +1,90 @@
+<resources>
+    <string-array name="issueCategories">
+        <item>Mantenimiento</item>
+        <item>Problema de Seguridad</item>
+        <item>Equipo Roto</item>
+        <item>Otro</item>
+    </string-array>
+
+    <string-array name="issuePriorities">
+        <item>Alta</item>
+        <item>Media</item>
+        <item>Baja</item>
+    </string-array>
+
+    <string-array name="filterCategories">
+        <item>Todos los Problemas</item>
+        <item>Problemas Abiertos</item>
+        <item>Mis Problemas</item>
+        <item>Mantenimiento</item>
+        <item>Problema de Seguridad</item>
+        <item>Equipo Roto</item>
+        <item>Otro</item>
+    </string-array>
+
+
+    <string-array name="issueStatus">
+        <item>Enviado</item>
+        <item>En Revisión</item>
+        <item>En Progreso</item>
+        <item>Resuelto</item>
+        <item>Cerrado</item>
+    </string-array>
+    <string-array name="sortOptions">
+        <item>Más recientes</item>
+        <item>Prioridad más alta</item>
+        <item>Actualizado recientemente</item>
+    </string-array>
+
+
+    <!--    activity_start_screen    -->
+    <string name="start_screen_button_start">Iniciar</string>
+    <string name="start_screen_button_quick">Salir</string>
+
+    <!--    activity_login    -->
+    <string name="login_screen_text_login">Iniciar Sesión</string>
+    <string name="login_screen_button_login">Iniciar Sesión</string>
+    <string name="login_screen_button_create_account">Crear Cuenta</string>
+
+    <!--    activity_account    -->
+    <string name="account_screen_text_create_account">Crear Cuenta</string>
+    <string name="account_screen_text_isStaff">Soy un miembro del personal</string>
+    <string name="account_screen_button_create_account">Crear Cuenta</string>
+
+    <!--    bottom_nav_menu    -->
+    <string name="nav_menu_text_feed">Inicio</string>
+    <string name="nav_menu_text_create">Crear</string>
+    <string name="nav_menu_text_analytics">Análisis</string>
+    <string name="nav_menu_text_profile">Perfil</string>
+    <string name="nav_menu_text_staff">Personal</string>
+
+    <!--    fragment_create    -->
+    <string name="frag_create_text_title">Título</string>
+    <string name="frag_create_text_category">Categoría</string>
+    <string name="frag_create_text_priority">Prioridad</string>
+    <string name="frag_create_text_location">Ubicación</string>
+    <string name="frag_create_text_description">Descripción</string>
+    <string name="frag_create_button_upload">Subir Foto</string>
+    <string name="frag_create_button_submit">Enviar</string>
+
+    <!--    fragment_feed    -->
+    <string name="feed_text_no_issues">No se encontraron problemas</string>
+
+    <!--    fragment_profile    -->
+    <string name="profile_button_logout">Cerrar Sesión</string>
+
+    <!--    fragment_staff    -->
+    <string name="staff_text_issue_name">Nombre del Problema</string>
+    <string name="staff_text_assigned_staff">Personal Asignado</string>
+    <string name="staff_text_issue_status">Estado del Problema</string>
+    <string name="staff_text_no_issues_found">No se encontraron problemas asignados</string>
+    <string name="staff_text_selected_issue">Problema Seleccionado</string>
+    <string name="staff_text_tap_issue">Toque un problema arriba para editarlo</string>
+    <string name="staff_button_save_update">Guardar Actualización</string>
+
+    <!--    item_issue    -->
+    <string name="item_button_add_update">Añadir Actualización</string>
+    <string name="item_button_change_status">Cambiar Estado</string>
+    <string name="item_button_submit">Enviar</string>
+
+</resources>

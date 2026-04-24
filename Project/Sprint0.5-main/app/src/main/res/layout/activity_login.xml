@@ -10,7 +10,7 @@
         android:id="@+id/LoginText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Login"
+        android:text="@string/login_screen_text_login"
         android:textSize="30sp"
         android:gravity="center"
         android:fontFamily="serif"
@@ -43,7 +43,7 @@
         android:id="@+id/loginButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Login"
+        android:text="@string/login_screen_button_login"
         app:layout_constraintTop_toBottomOf="@id/passwordInput"
         />
 
@@ -51,7 +51,7 @@
         android:id="@+id/createAccountButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Create Account"
+        android:text="@string/login_screen_button_create_account"
         app:layout_constraintTop_toBottomOf="@id/loginButton"
         />
 

@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Feed"
+        android:text="@string/nav_menu_text_feed"
         android:textSize="30sp"
         android:gravity="center"
         android:fontFamily="serif"
@@ -33,7 +33,7 @@
         android:id="@+id/emptyText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No issues found"
+        android:text="@string/feed_text_no_issues"
         android:textSize="18sp"
         android:gravity="center"
         android:padding="32dp"
