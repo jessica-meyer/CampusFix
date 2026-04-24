@@ -78,16 +78,20 @@ public class FeedFragment extends Fragment {
         recyclerView.setAdapter(issueAdapter);
     }
 
-    private void setupObservers(){
+    private void setupObservers() {
         feedViewModel.getIssueList().observe(getViewLifecycleOwner(), this::handleIssueListUpdate);
         detailViewModel.getUpdateList().observe(getViewLifecycleOwner(), this::handleUpdates);
 
         feedViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
-            if (error != null) Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
+            if (error != null) {
+                Toast.makeText(getContext(), error, Toast.LENGTH_SHORT).show();
+            }
         });
 
         detailViewModel.getSubmitResults().observe(getViewLifecycleOwner(), result -> {
-            if (result != null) Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
+            if (result != null) {
+                Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
+            }
         });
     }
 

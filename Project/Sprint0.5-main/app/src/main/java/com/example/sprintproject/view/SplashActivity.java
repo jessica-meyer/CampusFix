@@ -2,8 +2,7 @@ package com.example.sprintproject.view;
 
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends BaseActivity {
     private final String tag = "SplashActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {

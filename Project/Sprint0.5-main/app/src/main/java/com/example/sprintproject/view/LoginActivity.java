@@ -7,7 +7,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
@@ -15,7 +14,7 @@ import com.example.sprintproject.viewmodel.AccountViewModel;
 
 import androidx.core.splashscreen.SplashScreen;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseActivity {
     private final String tag = "loginActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
