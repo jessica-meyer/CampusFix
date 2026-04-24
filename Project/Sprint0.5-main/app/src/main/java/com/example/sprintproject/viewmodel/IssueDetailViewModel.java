@@ -60,16 +60,8 @@ public class IssueDetailViewModel extends ViewModel {
             return false;
         }
 
-        UpdateModel comment = new UpdateModel(
-                user.getUsername(),
-                text,
-                UpdateModel.UpdateType.COMMENT
-        );
-
-        issueRepository.addUpdate(issueId, comment,
-                unused -> { },
-                e -> errorMsg.setValue("Failed to add comment: " + e.getMessage())
-        );
+        addUpdateEntry(issueId, text.trim(), UpdateModel.UpdateType.COMMENT, user,
+                "Failed to add comment: ");
 
         return true;
     }
@@ -84,16 +76,8 @@ public class IssueDetailViewModel extends ViewModel {
             return false;
         }
 
-        UpdateModel staffNote = new UpdateModel(
-                user.getUsername(),
-                text,
-                UpdateModel.UpdateType.STAFF_NOTE
-        );
-
-        issueRepository.addUpdate(issueId, staffNote,
-                unused -> { },
-                e -> errorMsg.setValue("Failed to add staff note: " + e.getMessage())
-        );
+        addUpdateEntry(issueId, text.trim(), UpdateModel.UpdateType.STAFF_NOTE, user,
+                "Failed to add staff note: ");
 
         return true;
     }
@@ -137,14 +121,62 @@ public class IssueDetailViewModel extends ViewModel {
         }
 
         IssueStatus current = IssueStatus.fromDisplayName(currentStatus);
-        IssueStatus next = current.getNext();
+        IssueStatus target = getValidatedTargetStatus(current, newStatus);
+        if (target == null) {
+            return;
+        }
 
+        applyAssignmentChange(
+                issueId,
+                previousAssignedStaffId,
+                assignedStaffId,
+                assignedStaff,
+                user,
+                () -> applyStatusChange(
+                        issueId,
+                        current,
+                        target,
+                        user,
+                        () -> saveStaffUpdate(
+                                issueId,
+                                staffNote,
+                                user,
+                                () -> updateResult.setValue("Issue updated.")
+                        )
+                )
+        );
+    }
+
+    private IssueStatus getValidatedTargetStatus(IssueStatus current, String newStatus) {
+        IssueStatus next = current.getNext();
         boolean validTransition =
                 newStatus.equals(current.getDisplayName())
                         || (next != null && newStatus.equals(next.getDisplayName()));
 
         if (!validTransition) {
             errorMsg.setValue("Issue status can only stay the same or move to the next stage.");
+            return null;
+        }
+
+        if (newStatus.equals(current.getDisplayName())) {
+            return current;
+        }
+
+        return next;
+    }
+
+    private void applyAssignmentChange(String issueId,
+                                       String previousAssignedStaffId,
+                                       String assignedStaffId,
+                                       String assignedStaff,
+                                       UserAccountModel user,
+                                       Runnable onSuccess) {
+        String previousId = previousAssignedStaffId == null ? "" : previousAssignedStaffId;
+        String nextId = assignedStaffId == null ? "" : assignedStaffId;
+        String nextStaffName = assignedStaff == null ? "" : assignedStaff.trim();
+
+        if (previousId.equals(nextId)) {
+            onSuccess.run();
             return;
         }
 
@@ -153,19 +185,24 @@ public class IssueDetailViewModel extends ViewModel {
                 assignedStaffId,
                 assignedStaff,
                 unused -> authenticationModel.updateAssignedIssueForStaff(
-                        previousAssignedStaffId,
-                        assignedStaffId,
+                        previousId,
+                        nextId,
                         issueId,
                         new AuthenticationModel.SimpleCallback() {
                             @Override
                             public void onSuccess() {
-                                applyRemainingStaffUpdate(
+                                if (nextStaffName.isEmpty()) {
+                                    onSuccess.run();
+                                    return;
+                                }
+
+                                addUpdateEntry(
                                         issueId,
-                                        current,
-                                        newStatus,
-                                        assignedStaff,
-                                        staffNote,
-                                        user
+                                        "Assigned staff changed to " + nextStaffName,
+                                        UpdateModel.UpdateType.STAFF_NOTE,
+                                        user,
+                                        "Failed to record assignment change: ",
+                                        onSuccess
                                 );
                             }
 
@@ -178,62 +215,76 @@ public class IssueDetailViewModel extends ViewModel {
         );
     }
 
-    private void applyRemainingStaffUpdate(String issueId,
-                                           IssueStatus current,
-                                           String newStatus,
-                                           String assignedStaff,
-                                           String staffNote,
-                                           UserAccountModel user) {
+    private void applyStatusChange(String issueId,
+                                   IssueStatus current,
+                                   IssueStatus target,
+                                   UserAccountModel user,
+                                   Runnable onSuccess) {
+        if (current == target) {
+            onSuccess.run();
+            return;
+        }
+
+        issueRepository.updateIssueStatus(
+                issueId,
+                target,
+                user.getUsername(),
+                unused -> onSuccess.run(),
+                e -> errorMsg.setValue("Failed to change status: " + e.getMessage())
+        );
+    }
+
+    private void saveStaffUpdate(String issueId,
+                                 String staffNote,
+                                 UserAccountModel user,
+                                 Runnable onSuccess) {
+        String trimmedStaffNote = staffNote == null ? "" : staffNote.trim();
+
         issueRepository.updateStaffUpdate(
                 issueId,
-                staffNote,
+                trimmedStaffNote,
                 unused -> {
-                    List<com.google.android.gms.tasks.Task<?>> tasks = new java.util.ArrayList<>();
-
-                    if (current.getDisplayName() != null
-                            && !current.getDisplayName().equals(newStatus)) {
-                        UpdateModel statusChange = new UpdateModel(
-                                user.getUsername(),
-                                "Status changed from " + current.getDisplayName()
-                                        + " to " + newStatus,
-                                UpdateModel.UpdateType.STATUS_CHANGE
-                        );
-                        tasks.add(issueRepository.addUpdateTask(issueId, statusChange));
-                    }
-
-                    String trimmedAssignedStaff = assignedStaff == null ? "" : assignedStaff.trim();
-                    if (!trimmedAssignedStaff.isEmpty()) {
-                        UpdateModel assignmentNote = new UpdateModel(
-                                user.getUsername(),
-                                "Assigned staff changed to " + trimmedAssignedStaff,
-                                UpdateModel.UpdateType.STAFF_NOTE
-                        );
-                        tasks.add(issueRepository.addUpdateTask(issueId, assignmentNote));
-                    }
-
-                    String trimmedStaffUpdate = staffNote == null ? "" : staffNote.trim();
-                    if (!trimmedStaffUpdate.isEmpty()) {
-                        UpdateModel note = new UpdateModel(
-                                user.getUsername(),
-                                trimmedStaffUpdate,
-                                UpdateModel.UpdateType.STAFF_NOTE
-                        );
-                        tasks.add(issueRepository.addUpdateTask(issueId, note));
-                    }
-
-                    if (tasks.isEmpty()) {
-                        updateResult.setValue("Issue updated.");
+                    if (trimmedStaffNote.isEmpty()) {
+                        onSuccess.run();
                         return;
                     }
 
-                    com.google.android.gms.tasks.Tasks.whenAllComplete(tasks)
-                            .addOnSuccessListener(results -> updateResult.setValue("Issue updated."))
-                            .addOnFailureListener(
-                                    e -> errorMsg.setValue("Failed to update issue: "
-                                            + e.getMessage())
-                            );
+                    addUpdateEntry(
+                            issueId,
+                            trimmedStaffNote,
+                            UpdateModel.UpdateType.STAFF_NOTE,
+                            user,
+                            "Failed to add staff note: ",
+                            onSuccess
+                    );
                 },
                 e -> errorMsg.setValue("Failed to update issue: " + e.getMessage())
+        );
+    }
+
+    private void addUpdateEntry(String issueId,
+                                String text,
+                                UpdateModel.UpdateType type,
+                                UserAccountModel user,
+                                String errorPrefix) {
+        addUpdateEntry(issueId, text, type, user, errorPrefix, () -> { });
+    }
+
+    private void addUpdateEntry(String issueId,
+                                String text,
+                                UpdateModel.UpdateType type,
+                                UserAccountModel user,
+                                String errorPrefix,
+                                Runnable onSuccess) {
+        UpdateModel update = new UpdateModel(
+                user.getUsername(),
+                text,
+                type
+        );
+
+        issueRepository.addUpdate(issueId, update,
+                unused -> onSuccess.run(),
+                e -> errorMsg.setValue(errorPrefix + e.getMessage())
         );
     }
 
