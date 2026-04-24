@@ -144,7 +144,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="Staff update"
+                android:hint="@string/staff_text_staff_update"
                 android:minLines="3"
                 android:gravity="top" />
 

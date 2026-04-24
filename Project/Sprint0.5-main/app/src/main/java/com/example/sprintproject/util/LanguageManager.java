@@ -9,15 +9,17 @@ public class LanguageManager {
     private static final String DEFAULT_LANGUAGE = "en";
 
     public enum SupportedLanguage {
-        ENGLISH("en", "English"),
-        SPANISH("es", "Español");
+        ENGLISH("en", "English", "English"),
+        SPANISH("es", "Español", "Spanish");
 
         private final String code;
         private final String displayName;
+        private final String englishName;
 
-        SupportedLanguage(String code, String displayName) {
+        SupportedLanguage(String code, String displayName, String englishName) {
             this.code = code;
             this.displayName = displayName;
+            this.englishName = englishName;
         }
 
         public String getCode() {
@@ -26,6 +28,10 @@ public class LanguageManager {
 
         public String getDisplayName() {
             return displayName;
+        }
+
+        public String getEnglishName() {
+            return englishName;
         }
     }
 

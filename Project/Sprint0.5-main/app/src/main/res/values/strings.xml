@@ -47,6 +47,11 @@
     <string name="start_screen_button_start">Start</string>
     <string name="start_screen_button_quick">Quit</string>
 
+    <!--   account hint    -->
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_user_name">User Name</string>
+
     <!--    activity_login    -->
     <string name="login_screen_text_login">Login</string>
     <string name="login_screen_button_login">Login</string>
@@ -86,11 +91,17 @@
     <string name="staff_text_no_issues_found">No assigned issues found</string>
     <string name="staff_text_selected_issue">Selected Issue</string>
     <string name="staff_text_tap_issue">Tap an issue above to edit it</string>
+    <string name="staff_text_staff_update">Staff update</string>
     <string name="staff_button_save_update">Save Update</string>
 
     <!--    item_issue    -->
     <string name="item_button_add_update">Add Update</string>
     <string name="item_button_change_status">Change Status</string>
     <string name="item_button_submit">Submit</string>
+
+    <!-- Issue Detail - Translation -->
+    <string name="issue_detail_button_translate">Show Translation</string>
+    <string name="issue_detail_button_show_original">Show Original</string>
+    <string name="issue_detail_translation_failed">Unable to translate</string>
 
 </resources>

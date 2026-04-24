@@ -1,5 +1,6 @@
 package com.example.sprintproject.view;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -20,6 +21,7 @@ import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
+import com.example.sprintproject.util.LanguageHelper;
 
 import java.io.IOException;
 import java.net.URL;
@@ -54,9 +56,11 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
         // basic
         holder.titleText.setText(issue.getTitle());
-        holder.categoryText.setText(issue.getCategory());
-        holder.statusText.setText(status.getDisplayName());
-        holder.priorityText.setText(issue.getPriority());
+
+        Context context = holder.itemView.getContext();
+        holder.categoryText.setText(LanguageHelper.getTranslatedCategory(context, issue.getCategory()));
+        holder.statusText.setText(LanguageHelper.getTranslatedStatus(context, status.getDisplayName()));
+        holder.priorityText.setText(LanguageHelper.getTranslatedPriority(context, issue.getPriority()));
 
         // expanded
         holder.creatorText.setText("Creator: " + issue.getCreatorUserName());

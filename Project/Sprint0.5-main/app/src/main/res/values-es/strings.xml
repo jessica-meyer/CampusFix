@@ -45,6 +45,11 @@
     <string name="start_screen_button_start">Iniciar</string>
     <string name="start_screen_button_quick">Salir</string>
 
+    <!--   account hint    -->
+    <string name="hint_email">Correo electrónico</string>
+    <string name="hint_password">Contraseña</string>
+    <string name="hint_user_name">Usuario</string>
+
     <!--    activity_login    -->
     <string name="login_screen_text_login">Iniciar Sesión</string>
     <string name="login_screen_button_login">Iniciar Sesión</string>
@@ -84,11 +89,17 @@
     <string name="staff_text_no_issues_found">No se encontraron problemas asignados</string>
     <string name="staff_text_selected_issue">Problema Seleccionado</string>
     <string name="staff_text_tap_issue">Toque un problema arriba para editarlo</string>
+    <string name="staff_text_staff_update">Actualización del personal</string>
     <string name="staff_button_save_update">Guardar Actualización</string>
 
     <!--    item_issue    -->
     <string name="item_button_add_update">Añadir Actualización</string>
     <string name="item_button_change_status">Cambiar Estado</string>
     <string name="item_button_submit">Enviar</string>
+
+    <!-- Issue Detail - Translation -->
+    <string name="issue_detail_button_translate">Ver traducción</string>
+    <string name="issue_detail_button_show_original">Ver original</string>
+    <string name="issue_detail_translation_failed">No se puede traducir</string>
 
 </resources>

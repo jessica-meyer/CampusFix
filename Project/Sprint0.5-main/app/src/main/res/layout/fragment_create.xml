@@ -42,7 +42,7 @@
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Title" />
+            android:hint="@string/frag_create_text_title" />
 
         <!-- Category -->
         <TextView
@@ -90,7 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
-            android:hint="Location" />
+            android:hint="@string/frag_create_text_location" />
 
         <!-- Description -->
         <TextView
@@ -105,7 +105,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="top"
-            android:hint="Description"
+            android:hint="@string/frag_create_text_description"
             android:inputType="textMultiLine" />
 
         <Button
