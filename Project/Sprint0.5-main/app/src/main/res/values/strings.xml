@@ -109,6 +109,11 @@
     <string name="item_button_change_status">Change Status</string>
     <string name="item_button_log">Log</string>
     <string name="item_button_submit">Submit</string>
+    <string name="item_button_upvote">Upvote</string>
+    <string name="item_button_remove_upvote">Remove Upvote</string>
+    <string name="item_button_upvote_closed">Voting Closed</string>
+    <string name="item_text_upvotes">%1$d</string>
+    <string name="item_text_upvotes_zero">0</string>
 
     <!-- Issue Detail - Translation -->
     <string name="issue_detail_button_translate">Show Translation</string>

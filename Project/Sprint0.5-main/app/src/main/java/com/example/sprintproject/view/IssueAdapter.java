@@ -52,18 +52,22 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private final Map<String, Boolean> translationModeMap = new HashMap<>();
     private final Map<String, Map<String, String>> translatedContentsMap = new HashMap<>();
     private final Set<String> loadingIssueIds = new HashSet<>();
+    private final Set<String> pendingUpvoteIssueIds = new HashSet<>();
     private static final String KEY_TITLE = "title";
     private static final String KEY_DESCRIPTION = "description";
 
     private final OnLogClickListener logClickListener;
+    private final OnUpvoteClickListener upvoteClickListener;
 
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
                         OnSubmitUpdateListener submitListener,
-                        OnLogClickListener logClickListener) {
+                        OnLogClickListener logClickListener,
+                        OnUpvoteClickListener upvoteClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
         this.logClickListener = logClickListener;
+        this.upvoteClickListener = upvoteClickListener;
     }
 
     @Override
@@ -86,6 +90,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
         // basic
         setBasicFeed(holder, context, issue, status, isTranslated, translations);
+        bindUpvoteState(holder, issue);
 
         // expanded
         setExpandedFeed(holder, context, issue, isTranslated, translations);
@@ -198,6 +203,42 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             if (logClickListener != null) {
                 logClickListener.onLogClick(issue.getDocumentId());
             }
+        });
+    }
+
+    private void bindUpvoteState(IssueViewHolder holder, IssueModel issue) {
+        Context context = holder.itemView.getContext();
+        String userId = UserAccountModel.getInstance().getUserId();
+        boolean hasUpvoted = issue.hasUserUpvoted(userId);
+        boolean canUpvote = issue.allowsUpvotes();
+        boolean pending = pendingUpvoteIssueIds.contains(issue.getDocumentId());
+
+        holder.upvoteCountText.setText(
+                context.getString(R.string.item_text_upvotes, issue.getUpvoteCount()));
+
+        if (!canUpvote) {
+            holder.upvoteButton.setText(R.string.item_button_upvote_closed);
+            holder.upvoteButton.setEnabled(false);
+            holder.upvoteButton.setAlpha(0.6f);
+            holder.upvoteButton.setOnClickListener(null);
+            return;
+        }
+
+        holder.upvoteButton.setText(
+                hasUpvoted ? R.string.item_button_remove_upvote : R.string.item_button_upvote);
+        holder.upvoteButton.setEnabled(!pending);
+        holder.upvoteButton.setAlpha(pending ? 0.6f : 1.0f);
+        holder.upvoteButton.setOnClickListener(v -> {
+            if (pending || upvoteClickListener == null) {
+                return;
+            }
+
+            pendingUpvoteIssueIds.add(issue.getDocumentId());
+            int position = holder.getAdapterPosition();
+            if (position != RecyclerView.NO_POSITION) {
+                notifyItemChanged(position);
+            }
+            upvoteClickListener.onUpvoteClick(issue);
         });
     }
 
@@ -472,6 +513,32 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         notifyDataSetChanged();
     }
 
+    public void setUpvotePending(String issueId, boolean pending) {
+        if (issueId == null || issueId.trim().isEmpty()) {
+            return;
+        }
+
+        if (pending) {
+            pendingUpvoteIssueIds.add(issueId);
+        } else {
+            pendingUpvoteIssueIds.remove(issueId);
+        }
+
+        int position = findIssuePosition(issueId);
+        if (position >= 0) {
+            notifyItemChanged(position);
+        }
+    }
+
+    private int findIssuePosition(String issueId) {
+        for (int i = 0; i < issueList.size(); i++) {
+            if (issueId.equals(issueList.get(i).getDocumentId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public interface OnIssueClickListener {
         void onIssueClick(IssueModel issue);
     }
@@ -483,6 +550,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
     public interface OnLogClickListener {
         void onLogClick(String issueId);
+    }
+
+    public interface OnUpvoteClickListener {
+        void onUpvoteClick(IssueModel issue);
     }
 
     private static class TranslationTask {
@@ -522,6 +593,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final TextView translateButton;
         private final ProgressBar translateProgressBar;
         private final Button btnViewLog;
+        private final Button upvoteButton;
+        private final TextView upvoteCountText;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -549,6 +622,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             translateButton = itemView.findViewById(R.id.translateButton);
             translateProgressBar = itemView.findViewById(R.id.translateProgressBar);
             btnViewLog = itemView.findViewById(R.id.btnViewLog);
+            upvoteButton = itemView.findViewById(R.id.upvoteButton);
+            upvoteCountText = itemView.findViewById(R.id.upvoteCountText);
         }
     }
 }
