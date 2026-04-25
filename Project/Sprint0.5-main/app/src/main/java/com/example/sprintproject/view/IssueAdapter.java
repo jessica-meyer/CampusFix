@@ -45,9 +45,6 @@ import java.util.Map;
 import java.util.Set;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
-    public interface OnLogClickListener {
-        void onLogClick(String issueId);
-    }
     private List<IssueModel> issueList;
     private final OnIssueClickListener listener;
     private final OnSubmitUpdateListener submitListener;
@@ -61,7 +58,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private final OnLogClickListener logClickListener;
 
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
-                        OnSubmitUpdateListener submitListener, OnLogClickListener logClickListener) {
+                        OnSubmitUpdateListener submitListener,
+                        OnLogClickListener logClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
@@ -483,6 +481,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
                             String staffNote, boolean changeStatus);
     }
 
+    public interface OnLogClickListener {
+        void onLogClick(String issueId);
+    }
+
     private static class TranslationTask {
         private final String key;
         private final String originalText;
@@ -519,6 +521,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final LinearLayout updatesContainer;
         private final TextView translateButton;
         private final ProgressBar translateProgressBar;
+        private final Button btnViewLog;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -545,6 +548,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             updatesContainer = itemView.findViewById(R.id.updatesContainer);
             translateButton = itemView.findViewById(R.id.translateButton);
             translateProgressBar = itemView.findViewById(R.id.translateProgressBar);
+            btnViewLog = itemView.findViewById(R.id.btnViewLog);
         }
     }
 }

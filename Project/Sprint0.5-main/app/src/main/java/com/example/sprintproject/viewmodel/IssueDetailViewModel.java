@@ -311,17 +311,4 @@ public class IssueDetailViewModel extends ViewModel {
             submitResults.setValue("Nothing to submit");
         }
     }
-
-    private boolean hasAllTranslatable(List<UpdateModel> updates, Map<Integer, String> cache) {
-        for (int i = 0; i < updates.size(); i++) {
-            UpdateModel u = updates.get(i);
-            boolean isTranslatable = u.getType() == UpdateModel.UpdateType.COMMENT
-                                    || u.getType() == UpdateModel.UpdateType.STAFF_NOTE;
-
-            if (isTranslatable && !cache.containsKey(i)) {
-                return false;
-            }
-        }
-        return true;
-    }
 }
