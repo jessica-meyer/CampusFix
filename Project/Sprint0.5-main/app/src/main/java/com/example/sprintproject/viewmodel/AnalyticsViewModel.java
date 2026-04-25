@@ -9,7 +9,9 @@ import com.example.sprintproject.model.IssueModel;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.data.BarEntry;
+import com.google.firebase.database.core.utilities.Tree;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,66 +43,71 @@ public class AnalyticsViewModel extends ViewModel {
     @SuppressWarnings("checkstyle:Indentation")
     public void loadIssues() {
         issueRepository.getIssues(
-                querySnapshot -> {
-                    Map<String, Integer> categoryMap = new HashMap<>();
-                    Map<String, Integer> priorityMap = new HashMap<>();
-                    TreeMap<Long, Integer> timeMap = new TreeMap<>();
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        IssueModel issue = doc.toObject(IssueModel.class);
-                        if (issue == null) {
-                            continue;
-                        }
-                        if (issue.getCategory() != null) {
-                            String category = issue.getCategory();
-                            categoryMap.put(category, categoryMap.getOrDefault(category, 0) + 1);
-                        }
-                        if (issue.getPriority() != null) {
-                            String priority = issue.getPriority();
-                            priorityMap.put(priority, priorityMap.getOrDefault(priority, 0) + 1);
-                        }
-                        if (doc.getTimestamp("timestamp") != null) {
-                            long date = doc.getTimestamp("timestamp").toDate().getTime() / 86400000;
-                            timeMap.put(date, timeMap.getOrDefault(date, 0) + 1);
-                        }
-                    }
-                    List<PieEntry> pieEntries = new ArrayList<>();
-                    for (String key : categoryMap.keySet()) {
-                        pieEntries.add(new PieEntry(categoryMap.get(key), key));
-                    }
-                    categoryData.setValue(pieEntries);
-                    List<BarEntry> barEntries = new ArrayList<>();
-                    for (String key : priorityMap.keySet()) {
-                        float keyFloat = 0;
-                        switch (key) {
-                        case "Low":
-                            keyFloat = 0;
-                            break;
-                        case "Medium":
-                            keyFloat = 1;
-                            break;
-                        case "High":
-                            keyFloat = 2;
-                            break;
-
-                        default:
-                            break;
-                        }
-                        barEntries.add(new BarEntry(keyFloat, priorityMap.get(key)));
-                    }
-                    statusData.setValue(barEntries);
-                    List<Entry> lineEntries = new ArrayList<>();
-                    int i = 0;
-                    for (long key : timeMap.keySet()) {
-                        lineEntries.add(new Entry(key, timeMap.get(key)));
-                        i++;
-                    }
-                    timeData.setValue(lineEntries);
-                },
-                e -> {
-                    errorMsg.setValue("Failed to load issues: " + e.getMessage());
-                }
+                querySnapshot -> buildMaps(querySnapshot),
+                e -> errorMsg.setValue("Failed to load issues: " + e.getMessage())
         );
     }
 
+    private void buildMaps(QuerySnapshot querySnapshot) {
+        Map<String, Integer> categoryMap = new HashMap<>();
+        Map<String, Integer> priorityMap = new HashMap<>();
+        TreeMap<Long, Integer> timeMap = new TreeMap<>();
+        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+            IssueModel issue = doc.toObject(IssueModel.class);
+            if (issue == null) {
+                continue;
+            }
+            mapPut(categoryMap, issue.getCategory());
+            mapPut(priorityMap, issue.getPriority());
+            timeMapPut(timeMap, doc);
+        }
+        categoryData.setValue(addPieEntries(categoryMap));
+        statusData.setValue(addBarEntries(priorityMap));
+        timeData.setValue(addLineEntries(timeMap));
+    }
+    private void mapPut(Map<String, Integer> map, String key) {
+        if (key != null) {
+            map.put(key, map.getOrDefault(key, 0) + 1);
+        }
+    }
+    private void timeMapPut(TreeMap<Long, Integer> map, DocumentSnapshot doc) {
+        if (doc.getTimestamp("timestamp") != null) {
+            long date = doc.getTimestamp("timestamp").toDate().getTime() / 86400000;
+            map.put(date, map.getOrDefault(date, 0) + 1);
+        }
+    }
+    private List<PieEntry> addPieEntries(Map<String, Integer> map) {
+        List<PieEntry> entries = new ArrayList<>();
+        for (String key : map.keySet()) {
+            entries.add(new PieEntry(map.get(key), key));
+        }
+        return entries;
+    }
+    private List<BarEntry> addBarEntries(Map<String, Integer> map) {
+        List<BarEntry> entries = new ArrayList<>();
+        for (String key : map.keySet()) {
+            entries.add(new BarEntry(priorityToFloat(key), map.get(key)));
+        }
+        return entries;
+    }
 
+    private float priorityToFloat(String priority) {
+        switch(priority) {
+            case "Low" :
+                return 0;
+            case "Medium" :
+                return 1;
+            case "High" :
+                return 2;
+            default :
+                return -1;
+        }
+    }
+    private List<Entry> addLineEntries(TreeMap<Long, Integer> map) {
+        List<Entry> entries = new ArrayList<>();
+        for (long key : map.keySet()) {
+            entries.add(new Entry(key, map.get(key)));
+        }
+        return entries;
+    }
 }
