@@ -45,6 +45,9 @@ import java.util.Map;
 import java.util.Set;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
+    public interface OnLogClickListener {
+        void onLogClick(String issueId);
+    }
     private List<IssueModel> issueList;
     private final OnIssueClickListener listener;
     private final OnSubmitUpdateListener submitListener;
@@ -55,11 +58,14 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private static final String KEY_TITLE = "title";
     private static final String KEY_DESCRIPTION = "description";
 
+    private final OnLogClickListener logClickListener;
+
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
-                        OnSubmitUpdateListener submitListener) {
+                        OnSubmitUpdateListener submitListener, OnLogClickListener logClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
+        this.logClickListener = logClickListener;
     }
 
     @Override
@@ -187,6 +193,12 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
             if (nextExpanded) {
                 listener.onIssueClick(issue);
+            }
+        });
+
+        holder.btnViewLog.setOnClickListener(v -> {
+            if (logClickListener != null) {
+                logClickListener.onLogClick(issue.getDocumentId());
             }
         });
     }

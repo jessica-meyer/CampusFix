@@ -4,6 +4,8 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -74,7 +76,7 @@ public class FeedFragment extends Fragment {
 
     private void setupRecycler() {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        issueAdapter = new IssueAdapter(new ArrayList<>(), this::onIssueSelected, this::onUpdateSubmitted);
+        issueAdapter = new IssueAdapter(new ArrayList<>(), this::onIssueSelected, this::onUpdateSubmitted, this::openAuditLog);
         recyclerView.setAdapter(issueAdapter);
     }
 
@@ -102,6 +104,13 @@ public class FeedFragment extends Fragment {
 
     private void onUpdateSubmitted(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
         detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+    }
+
+    private void openAuditLog(String issueId) {
+        Bundle args = new Bundle();
+        args.putString("issueId", issueId);
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_feedFragment_to_auditLogFragment, args);
     }
 
     private void handleIssueListUpdate(List<IssueModel> issues) {
