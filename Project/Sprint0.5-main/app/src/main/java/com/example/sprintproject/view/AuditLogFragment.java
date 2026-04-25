@@ -1,7 +1,6 @@
 package com.example.sprintproject.view;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,25 +47,44 @@ public class AuditLogFragment extends Fragment {
         String issueId = getArguments() != null ? getArguments().getString("issueId") : null;
 
         if (issueId != null) {
-            loadAuditLogs(issueId);
+            loadData(issueId);
         } else {
             Toast.makeText(getContext(), "Error: No Issue ID found!", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void loadAuditLogs(String issueId) {
-        repository.getIssueUpdates(issueId, snapshot -> {
-            List<UpdateModel> allLogs = snapshot.toObjects(UpdateModel.class);
+    private void loadData(String issueId) {
+        repository.getSingleIssue(issueId, issue -> {
+            List<UpdateModel> masterLogList = new ArrayList<>();
 
-            Log.d("AuditLogFragment", "Logs found: " + allLogs.size());
+            UpdateModel creationRow = new UpdateModel(
+                    issue.getCreatorUserName(),
+                    "Issue Created",
+                    UpdateModel.UpdateType.CREATION
+            );
+            creationRow.setTimestamp(issue.getTimestamp());
+            masterLogList.add(creationRow);
 
-            if (allLogs.isEmpty()) {
-                Toast.makeText(getContext(), "No updates found for this issue.", Toast.LENGTH_SHORT).show();
-            } else {
-                adapter.updateList(allLogs);
+            if (issue.getUpvoters() != null) {
+                for (String username : issue.getUpvoters().values()) {
+                    UpdateModel upvoteRow = new UpdateModel(
+                            username,
+                            "Upvoted",
+                            UpdateModel.UpdateType.UPVOTE
+                    );
+                    // FIX TIMESTAMP
+                    upvoteRow.setTimestamp(issue.getTimestamp());
+                    masterLogList.add(upvoteRow);
+                }
             }
-        }, e -> {
-            Toast.makeText(getContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
+
+            repository.getIssueUpdates(issueId, snapshot -> {
+                List<UpdateModel> dbUpdates = snapshot.toObjects(UpdateModel.class);
+                masterLogList.addAll(dbUpdates);
+                masterLogList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+                adapter.updateList(masterLogList);
+            }, e -> Toast.makeText(getContext(), "Error loading updates", Toast.LENGTH_SHORT).show());
+
+        }, e -> Toast.makeText(getContext(), "Error loading issue", Toast.LENGTH_SHORT).show());
     }
 }

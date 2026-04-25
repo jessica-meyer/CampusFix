@@ -168,7 +168,7 @@
                     android:gravity="center_vertical"
                     android:layout_marginTop="4dp">
 
-                    <TextView
+                    <!--<TextView
                         android:id="@+id/logButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -179,7 +179,7 @@
                         android:textSize="14sp"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"/>
+                        android:focusable="true"/>-->
 
                     <View
                         android:layout_width="0dp"

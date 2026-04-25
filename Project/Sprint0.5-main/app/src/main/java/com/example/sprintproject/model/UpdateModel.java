@@ -7,7 +7,9 @@ public class UpdateModel {
         COMMENT,
         STATUS_CHANGE,
         STAFF_NOTE,
-        AUDIT_EVENT
+        AUDIT_EVENT,
+        CREATION,
+        UPVOTE
     }
     private String author;
     private Timestamp timestamp;
