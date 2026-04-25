@@ -37,6 +37,11 @@
     </string-array>
 
 
+    <!-- UpdateType -->
+    <string name="update_type_comment">Comentario</string>
+    <string name="update_type_staff_note">Nota del personal</string>
+    <string name="update_type_status_change">Cambio de estado</string>
+
     <!-- Profile - Language Settings -->
     <string name="profile_text_language_label">Idioma</string>
     <string name="profile_toast_language_changed">Idioma cambiado</string>
@@ -77,7 +82,12 @@
     <string name="frag_create_button_submit">Enviar</string>
 
     <!--    fragment_feed    -->
+    <string name="feed_text_creator">Creador</string>
+    <string name="feed_text_created">Creado</string>
+    <string name="feed_text_location">Ubicación</string>
+    <string name="feed_text_description">Descripción</string>
     <string name="feed_text_no_issues">No se encontraron problemas</string>
+    <string name="feed_text_no_updates">Sin actualizaciones</string>
 
     <!--    fragment_profile    -->
     <string name="profile_button_logout">Cerrar Sesión</string>
@@ -95,6 +105,7 @@
     <!--    item_issue    -->
     <string name="item_button_add_update">Añadir Actualización</string>
     <string name="item_button_change_status">Cambiar Estado</string>
+    <string name="item_button_log">Registro</string>
     <string name="item_button_submit">Enviar</string>
 
     <!-- Issue Detail - Translation -->

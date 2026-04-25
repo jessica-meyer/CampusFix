@@ -384,13 +384,15 @@ public class IssueDetailViewModel extends ViewModel {
                     @Override
                     public void onSuccess(String translatedText) {
                         results.put(originalIndex, translatedText);
-                        translateSequentially(context, allUpdates, targetIndices, cursor + 1, results);
+                        translateSequentially(context, allUpdates,
+                                              targetIndices, cursor + 1, results);
                     }
 
                     @Override
                     public void onError(String errorMessage) {
                         results.put(originalIndex, originalText);
-                        translateSequentially(context, allUpdates, targetIndices, cursor + 1, results);
+                        translateSequentially(context, allUpdates,
+                                              targetIndices, cursor + 1, results);
                     }
                 });
     }

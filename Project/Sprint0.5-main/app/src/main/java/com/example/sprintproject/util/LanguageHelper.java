@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.model.UpdateModel;
 
 import java.util.Locale;
 
@@ -20,7 +21,8 @@ public class LanguageHelper {
         return mapFromEnglishArray(context, englishCategory, R.array.issueCategories);
     }
 
-    private static String mapFromEnglishArray(Context context, String englishValue, int arrayResId) {
+    private static String mapFromEnglishArray(Context context,
+                                              String englishValue, int arrayResId) {
         if (englishValue == null) {
             return "";
         }
@@ -44,5 +46,22 @@ public class LanguageHelper {
         config.setLocale(Locale.ENGLISH);
         Context englishContext = context.createConfigurationContext(config);
         return englishContext.getResources().getStringArray(arrayResId);
+    }
+
+    public static String getTranslatedUpdateType(Context context, UpdateModel.UpdateType type) {
+        if (type == null) {
+            return "";
+        }
+
+        switch (type) {
+        case COMMENT:
+            return context.getString(R.string.update_type_comment);
+        case STAFF_NOTE:
+            return context.getString(R.string.update_type_staff_note);
+        case STATUS_CHANGE:
+            return context.getString(R.string.update_type_status_change);
+        default:
+            return type.toString();
+        }
     }
 }

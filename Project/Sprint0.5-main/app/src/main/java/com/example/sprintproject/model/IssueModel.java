@@ -92,6 +92,7 @@ public class IssueModel {
     public void setPriority(String priority) {
         this.priority = priority;
     }
+
     public List<UpdateModel> getUpdates() {
         return updates;
     }
