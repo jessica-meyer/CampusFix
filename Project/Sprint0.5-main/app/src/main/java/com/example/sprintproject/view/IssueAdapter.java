@@ -30,16 +30,22 @@ import java.util.List;
 import java.util.Map;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
+    public interface OnLogClickListener {
+        void onLogClick(String issueId);
+    }
     private List<IssueModel> issueList;
     private final OnIssueClickListener listener;
     private final OnSubmitUpdateListener submitListener;
     private final Map<String, Boolean> statusChangeSelectionMap = new HashMap<>();
 
+    private final OnLogClickListener logClickListener;
+
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
-                        OnSubmitUpdateListener submitListener) {
+                        OnSubmitUpdateListener submitListener, OnLogClickListener logClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
+        this.logClickListener = logClickListener;
     }
 
     @Override
@@ -196,6 +202,12 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
                 listener.onIssueClick(issue);
             }
         });
+
+        holder.btnViewLog.setOnClickListener(v -> {
+            if (logClickListener != null) {
+                logClickListener.onLogClick(issue.getDocumentId());
+            }
+        });
     }
 
     private void applyChangeStatusButtonColor(Button button, boolean selected) {
@@ -249,6 +261,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final EditText staffNoteInput;
         private final Button submitUpdateButton;
         private final TextView updatesHistoryText;
+        private final Button btnViewLog;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -272,6 +285,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             staffNoteInput = itemView.findViewById(R.id.staffNoteInput);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
             updatesHistoryText = itemView.findViewById(R.id.updatesHistoryText);
+            btnViewLog = itemView.findViewById(R.id.btnViewLog);
         }
     }
 }

@@ -5,14 +5,17 @@ import com.google.firebase.Timestamp;
 public class UpdateModel {
     public enum UpdateType {
         COMMENT,
-        COMMENTS, // For backward compatibility with DB
         STATUS_CHANGE,
-        STAFF_NOTE
+        STAFF_NOTE,
+        AUDIT_EVENT
     }
     private String author;
     private Timestamp timestamp;
     private String content;
     private UpdateType type;
+    private String beforeState;
+    private String afterState;
+    private Boolean isPrivate;
 
     // Required for Firestore deserialization
     public UpdateModel() {
@@ -56,4 +59,11 @@ public class UpdateModel {
     public void setType(UpdateType type) {
         this.type = type;
     }
+
+    public String getBeforeState() { return beforeState; }
+
+    public String getAfterState() {  return afterState; }
+
+    public boolean isPrivate() { return this.isPrivate; }
 }
+
