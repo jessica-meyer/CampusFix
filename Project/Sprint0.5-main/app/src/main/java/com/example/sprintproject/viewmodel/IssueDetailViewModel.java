@@ -1,7 +1,5 @@
 package com.example.sprintproject.viewmodel;
 
-import android.content.Context;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -12,10 +10,7 @@ import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
-import com.example.sprintproject.translation.TranslationCallback;
-import com.example.sprintproject.translation.TranslationRepository;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -315,85 +310,5 @@ public class IssueDetailViewModel extends ViewModel {
         } else {
             submitResults.setValue("Nothing to submit");
         }
-    }
-
-    public void toggleTranslation(Context context, List<UpdateModel> updates) {
-        if (isTranslated.getValue()) {
-            isTranslated.setValue(false);
-            return;
-        }
-
-        Map<Integer, String> existing = translatedContents.getValue();
-        if (existing != null && !existing.isEmpty() && hasAllTranslatable(updates, existing)) {
-            isTranslated.setValue(true);
-            return;
-        }
-
-        List<Integer> targetIndices = new ArrayList<>();
-        for (int i = 0; i < updates.size(); i++) {
-            UpdateModel u = updates.get(i);
-            if (u.getType() == UpdateModel.UpdateType.COMMENT
-                    || u.getType() == UpdateModel.UpdateType.STAFF_NOTE) {
-                targetIndices.add(i);
-            }
-        }
-
-        if (targetIndices.isEmpty()) {
-            translationError.setValue("No translatable content");
-            return;
-        }
-
-        translateSequentially(context, updates, targetIndices, 0, new HashMap<>());
-    }
-
-    private boolean hasAllTranslatable(List<UpdateModel> updates, Map<Integer, String> cache) {
-        for (int i = 0; i < updates.size(); i++) {
-            UpdateModel u = updates.get(i);
-            boolean isTranslatable = u.getType() == UpdateModel.UpdateType.COMMENT
-                                    || u.getType() == UpdateModel.UpdateType.STAFF_NOTE;
-
-            if (isTranslatable && !cache.containsKey(i)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private void translateSequentially(Context context,
-                                       List<UpdateModel> allUpdates,
-                                       List<Integer> targetIndices,
-                                       int cursor,
-                                       Map<Integer, String> results) {
-        if (cursor == 0) {
-            translationLoading.setValue(true);
-        }
-
-        if (cursor >= targetIndices.size()) {
-            translatedContents.setValue(results);
-            isTranslated.setValue(true);
-            translationLoading.setValue(false);
-            return;
-        }
-
-        int originalIndex = targetIndices.get(cursor);
-        UpdateModel current = allUpdates.get(originalIndex);
-        String originalText = current.getContent();
-
-        TranslationRepository.getInstance().translate(originalText, context,
-                new TranslationCallback() {
-                    @Override
-                    public void onSuccess(String translatedText) {
-                        results.put(originalIndex, translatedText);
-                        translateSequentially(context, allUpdates,
-                                              targetIndices, cursor + 1, results);
-                    }
-
-                    @Override
-                    public void onError(String errorMessage) {
-                        results.put(originalIndex, originalText);
-                        translateSequentially(context, allUpdates,
-                                              targetIndices, cursor + 1, results);
-                    }
-                });
     }
 }
