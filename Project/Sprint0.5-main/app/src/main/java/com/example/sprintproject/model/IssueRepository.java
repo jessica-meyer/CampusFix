@@ -13,6 +13,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class IssueRepository {
@@ -168,6 +169,7 @@ public class IssueRepository {
         String safeUserId = userId == null ? "" : userId.trim();
         String safeUsername = username == null || username.trim().isEmpty()
                 ? safeUserId : username.trim();
+        DocumentReference upvoteRef = issueRef.collection("upvotes").document(userId);
 
         db.runTransaction(transaction -> {
             if (safeUserId.isEmpty()) {
@@ -190,8 +192,15 @@ public class IssueRepository {
 
             if (alreadyUpvoted) {
                 existingUpvoters.remove(safeUserId);
+                //added for logs
+                transaction.delete(upvoteRef);
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
             } else {
                 existingUpvoters.put(safeUserId, safeUsername);
+                //added for logs
+                UpvoteModel newUpvote = new UpvoteModel(userId, username, com.google.firebase.Timestamp.now());
+                transaction.set(upvoteRef, newUpvote);
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
             }
 
             transaction.update(issueRef,
@@ -232,6 +241,13 @@ public class IssueRepository {
                         onSuccess.onSuccess(issue);
                     }
                 })
+                .addOnFailureListener(onFailure);
+    }
+
+    public void getUpvotes(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess, OnFailureListener onFailure) {
+        db.collection("issues").document(issueId).collection("upvotes")
+                .get()
+                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
     }
 }
