@@ -211,17 +211,17 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private void setExpandedFeed(IssueViewHolder holder, Context context, IssueModel issue,
                                  boolean isTranslated, Map<String, String> translations) {
         holder.creatorText.setText(context.getString(R.string.feed_text_creator)
-                + ": " + issue.getCreatorUserName());
+                                   + ": " + issue.getCreatorUserName());
 
         holder.locationText.setText(context.getString(R.string.feed_text_location)
-                + ": " + issue.getLocation());
+                                    + ": " + issue.getLocation());
 
         String descToShow = issue.getDescription();
         if (isTranslated && translations != null && translations.containsKey(KEY_DESCRIPTION)) {
             descToShow = translations.get(KEY_DESCRIPTION);
         }
         holder.descriptionText.setText(context.getString(R.string.feed_text_description)
-                + ": " + descToShow);
+                                       + ": " + descToShow);
 
         SimpleDateFormat sdf = new SimpleDateFormat("h:mm a · MMM d, yyyy",
                 Locale.getDefault());
@@ -373,46 +373,47 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             }
         }
 
+        List<Map.Entry<String, String>> items = new ArrayList<>();
+        for (TranslationTask task : tasks) {
+            items.add(new AbstractMap.SimpleEntry<>(task.key, task.originalText));
+        }
+
         loadingIssueIds.add(issueId);
         notifyItemChanged(issueList.indexOf(issue));
 
         Context context = holder.itemView.getContext();
-        Map<String, String> results = new HashMap<>();
-        translateSequentially(context, issue, tasks, 0, results);
-    }
-
-    private void translateSequentially(Context context,
-                                       IssueModel issue,
-                                       List<TranslationTask> tasks,
-                                       int cursor,
-                                       Map<String, String> results) {
-        String issueId = issue.getDocumentId();
-
-        if (cursor >= tasks.size()) {
-            translatedContentsMap.put(issueId, results);
-            translationModeMap.put(issueId, true);
-            loadingIssueIds.remove(issueId);
-
-            int position = issueList.indexOf(issue);
-            notifyItemChanged(position);
-
-            return;
-        }
-
-        TranslationTask task = tasks.get(cursor);
-
-        TranslationRepository.getInstance().translate(task.originalText, context,
+        TranslationRepository.getInstance().translate(items, context,
                 new TranslationCallback() {
                     @Override
-                    public void onSuccess(String translatedText) {
-                        results.put(task.key, translatedText);
-                        translateSequentially(context, issue, tasks, cursor + 1, results);
+                    public void onSuccess(Map<String, String> translations) {
+                        translatedContentsMap.put(issueId, translations);
+                        translationModeMap.put(issueId, true);
+                        loadingIssueIds.remove(issueId);
+
+                        int position = issueList.indexOf(issue);
+                        if (position >= 0) {
+                            notifyItemChanged(position);
+                        }
                     }
 
                     @Override
                     public void onError(String errorMessage) {
-                        results.put(task.key, task.originalText);
-                        translateSequentially(context, issue, tasks, cursor + 1, results);
+                        Map<String, String> fallback = new HashMap<>();
+                        for (Map.Entry<String, String> e : items) {
+                            fallback.put(e.getKey(), e.getValue());
+                        }
+                        translatedContentsMap.put(issueId, fallback);
+                        translationModeMap.put(issueId, false);
+                        loadingIssueIds.remove(issueId);
+
+                        Toast.makeText(holder.itemView.getContext(),
+                                R.string.issue_detail_translation_failed,
+                                Toast.LENGTH_SHORT).show();
+
+                        int position = issueList.indexOf(issue);
+                        if (position >= 0) {
+                            notifyItemChanged(position);
+                        }
                     }
                 });
     }
