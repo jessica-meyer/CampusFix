@@ -39,6 +39,11 @@
     </string-array>
 
 
+    <!-- UpdateType -->
+    <string name="update_type_comment">Comment</string>
+    <string name="update_type_staff_note">Staff Note</string>
+    <string name="update_type_status_change">Status Change</string>
+
     <!-- Profile - Language Settings -->
     <string name="profile_text_language_label">Language</string>
     <string name="profile_toast_language_changed">Language changed</string>
@@ -79,7 +84,12 @@
     <string name="frag_create_button_submit">Submit</string>
 
     <!--    fragment_feed    -->
+    <string name="feed_text_creator">Creator</string>
+    <string name="feed_text_created">Created</string>
+    <string name="feed_text_location">Location</string>
+    <string name="feed_text_description">Description</string>
     <string name="feed_text_no_issues">No issues found</string>
+    <string name="feed_text_no_updates">No updates found</string>
 
     <!--    fragment_profile    -->
     <string name="profile_button_logout">Logout</string>
@@ -97,6 +107,7 @@
     <!--    item_issue    -->
     <string name="item_button_add_update">Add Update</string>
     <string name="item_button_change_status">Change Status</string>
+    <string name="item_button_log">Log</string>
     <string name="item_button_submit">Submit</string>
 
     <!-- Issue Detail - Translation -->

@@ -4,6 +4,11 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,7 +17,9 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -21,13 +28,21 @@ import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UpdateModel;
 import com.example.sprintproject.model.UserAccountModel;
+import com.example.sprintproject.translation.TranslationCallback;
+import com.example.sprintproject.translation.TranslationRepository;
 import com.example.sprintproject.util.LanguageHelper;
 
 import java.io.IOException;
 import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHolder> {
     public interface OnLogClickListener {
@@ -37,6 +52,11 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private final OnIssueClickListener listener;
     private final OnSubmitUpdateListener submitListener;
     private final Map<String, Boolean> statusChangeSelectionMap = new HashMap<>();
+    private final Map<String, Boolean> translationModeMap = new HashMap<>();
+    private final Map<String, Map<String, String>> translatedContentsMap = new HashMap<>();
+    private final Set<String> loadingIssueIds = new HashSet<>();
+    private static final String KEY_TITLE = "title";
+    private static final String KEY_DESCRIPTION = "description";
 
     private final OnLogClickListener logClickListener;
 
@@ -51,66 +71,49 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     @Override
     public IssueViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_issue, parent, false);
+                .inflate(R.layout.item_issue, parent, false);
         return new IssueViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(IssueViewHolder holder, int position) {
+        Context context = holder.itemView.getContext();
+
         IssueModel issue = issueList.get(position);
         IssueStatus status = IssueStatus.fromDisplayName(issue.getStatus());
+        String issueId = issue.getDocumentId();
+
+        boolean isTranslated = Boolean.TRUE.equals(translationModeMap.get(issueId));
+        Map<String, String> translations = translatedContentsMap.get(issueId);
 
         // basic
-        holder.titleText.setText(issue.getTitle());
-
-        Context context = holder.itemView.getContext();
-        holder.categoryText.setText(LanguageHelper.getTranslatedCategory(context, issue.getCategory()));
-        holder.statusText.setText(LanguageHelper.getTranslatedStatus(context, status.getDisplayName()));
-        holder.priorityText.setText(LanguageHelper.getTranslatedPriority(context, issue.getPriority()));
+        setBasicFeed(holder, context, issue, status, isTranslated, translations);
 
         // expanded
-        holder.creatorText.setText("Creator: " + issue.getCreatorUserName());
-        holder.locationText.setText("Location: " + issue.getLocation());
-        holder.descriptionText.setText("Description: " + issue.getDescription());
-        String time = issue.getTimestamp() != null ? issue.getTimestamp().
-                toDate().toString() : "N/A";
-        holder.timestampText.setText("Created: " + time);
-        String imageUrl = issue.getImageUrl();
-        List<UpdateModel> updates = issue.getUpdates();
-        if (updates != null && !updates.isEmpty()) {
-            StringBuilder builder = new StringBuilder();
-            for (UpdateModel update : updates) {
-                builder.append("Updated at: ")
-                        .append(update.getTimestamp().toDate())
-                        .append("\n")
-                        .append(update.getType())
-                        .append(" - ")
-                        .append(update.getAuthor())
-                        .append(": ")
-                        .append(update.getContent())
-                        .append("\n");
-            }
-            holder.updatesHistoryText.setText(builder.toString());
-            holder.updatesHistoryText.setVisibility(View.VISIBLE);
+        setExpandedFeed(holder, context, issue, isTranslated, translations);
+
+        // Translate button
+        boolean isLoading = loadingIssueIds.contains(issueId);
+
+        if (isTranslated) {
+            holder.translateButton.setText(R.string.issue_detail_button_show_original);
         } else {
-            holder.updatesHistoryText.setText("No updates.");
+            holder.translateButton.setText(R.string.issue_detail_button_translate);
         }
 
-        // image
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            holder.issueImage.setVisibility(View.VISIBLE);
-            new Thread(() -> {
-                try {
-                    URL url = new URL(imageUrl);
-                    Bitmap bitmap = BitmapFactory.decodeStream(url.openStream());
-                    holder.issueImage.post(() -> holder.issueImage.setImageBitmap(bitmap));
-                } catch (IOException e) {
-                    holder.issueImage.post(() -> holder.issueImage.setVisibility(View.GONE));
-                }
-            }).start();
+        if (isLoading) {
+            holder.translateProgressBar.setVisibility(View.VISIBLE);
+            holder.translateButton.setEnabled(false);
+            holder.translateButton.setAlpha(0.5f);
         } else {
-            holder.issueImage.setVisibility(View.GONE);
+            holder.translateProgressBar.setVisibility(View.GONE);
+            holder.translateButton.setEnabled(true);
+            holder.translateButton.setAlpha(1.0f);
         }
+
+        holder.translateButton.setOnClickListener(v -> {
+            handleTranslateClick(issue, holder);
+        });
 
         // Update
         holder.updateFormLayout.setVisibility(View.GONE);
@@ -127,7 +130,6 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
                         "Change Status to " + nextStatus.getDisplayName());
                 holder.changeStatusButton.setVisibility(View.VISIBLE);
 
-                String issueId = issue.getDocumentId();
                 boolean isSelected = Boolean.TRUE.equals(
                         statusChangeSelectionMap.get(issueId));
                 applyChangeStatusButtonColor(holder.changeStatusButton,
@@ -143,6 +145,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             }
         }
 
+        // Add Update Button
         holder.addUpdateButton.setOnClickListener(v -> {
             if (holder.updateFormLayout.getVisibility() == View.VISIBLE) {
                 holder.updateFormLayout.setVisibility(View.GONE);
@@ -151,9 +154,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             }
         });
 
-        // Submit update button
+        // Submit button
         holder.submitUpdateButton.setOnClickListener(v -> {
-            String issueId = issue.getDocumentId();
             String comment = holder.commentInput.getText().toString().trim();
             String staffNote = "";
             boolean changeStatus = false;
@@ -175,17 +177,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             holder.updateFormLayout.setVisibility(View.GONE);
         });
 
-        String priority = issue.getPriority();
-        FrameLayout border = holder.itemView.findViewById(R.id.border);
-        if (priority != null) {
-            if (priority.equals("Low")) {
-                border.setBackgroundResource(R.drawable.green_border);
-            } else if (priority.equals("Medium")) {
-                border.setBackgroundResource(R.drawable.yellow_border);
-            } else if (priority.equals("High")) {
-                border.setBackgroundResource(R.drawable.red_border);
-            }
-        }
+        // Set Background Color
+        setFeedBackgroundColor(holder, issue);
 
         // Apply expanded state from data model
         holder.expandedLayout.setVisibility(issue.isExpanded() ? View.VISIBLE : View.GONE);
@@ -194,10 +187,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             // Toggle expanded state in data model
             boolean nextExpanded = !issue.isExpanded();
             issue.setExpanded(nextExpanded);
-            
+
             // Apply visibility immediately
             holder.expandedLayout.setVisibility(nextExpanded ? View.VISIBLE : View.GONE);
-            
+
             if (nextExpanded) {
                 listener.onIssueClick(issue);
             }
@@ -210,12 +203,264 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         });
     }
 
+    private void setBasicFeed(IssueViewHolder holder, Context context,
+                              IssueModel issue, IssueStatus status,
+                              boolean isTranslated, Map<String, String> translations) {
+        String titleToShow = issue.getTitle();
+        if (isTranslated && translations != null && translations.containsKey(KEY_TITLE)) {
+            titleToShow = translations.get(KEY_TITLE);
+        }
+        holder.titleText.setText(titleToShow);
+
+        holder.categoryText.setText(LanguageHelper
+                .getTranslatedCategory(context, issue.getCategory()));
+        holder.statusText.setText(LanguageHelper
+                .getTranslatedStatus(context, status.getDisplayName()));
+        holder.priorityText.setText(LanguageHelper
+                .getTranslatedPriority(context, issue.getPriority()));
+    }
+
+    private void setExpandedFeed(IssueViewHolder holder, Context context, IssueModel issue,
+                                 boolean isTranslated, Map<String, String> translations) {
+        holder.creatorText.setText(context.getString(R.string.feed_text_creator)
+                + ": " + issue.getCreatorUserName());
+
+        holder.locationText.setText(context.getString(R.string.feed_text_location)
+                + ": " + issue.getLocation());
+
+        String descToShow = issue.getDescription();
+        if (isTranslated && translations != null && translations.containsKey(KEY_DESCRIPTION)) {
+            descToShow = translations.get(KEY_DESCRIPTION);
+        }
+        holder.descriptionText.setText(context.getString(R.string.feed_text_description)
+                + ": " + descToShow);
+
+        SimpleDateFormat sdf = new SimpleDateFormat("h:mm a · MMM d, yyyy",
+                Locale.getDefault());
+        String time = issue.getTimestamp() != null
+                ? sdf.format(issue.getTimestamp().toDate())
+                : "";
+        holder.timestampText.setText(context.getString(R.string.feed_text_created) + ": " + time);
+
+        String imageUrl = issue.getImageUrl();
+
+        renderUpdates(holder.updatesContainer, issue);
+
+        // image
+        if (imageUrl != null && !imageUrl.isEmpty()) {
+            holder.issueImage.setVisibility(View.VISIBLE);
+            new Thread(() -> {
+                try {
+                    URL url = new URL(imageUrl);
+                    Bitmap bitmap = BitmapFactory.decodeStream(url.openStream());
+                    holder.issueImage.post(() -> holder.issueImage.setImageBitmap(bitmap));
+                } catch (IOException e) {
+                    holder.issueImage.post(() -> holder.issueImage.setVisibility(View.GONE));
+                }
+            }).start();
+        } else {
+            holder.issueImage.setVisibility(View.GONE);
+        }
+    }
+
+    private void setFeedBackgroundColor(IssueViewHolder holder, IssueModel issue) {
+        String priority = issue.getPriority();
+        FrameLayout border = holder.itemView.findViewById(R.id.border);
+        if (priority != null) {
+            if (priority.equals("Low")) {
+                border.setBackgroundResource(R.drawable.green_border);
+            } else if (priority.equals("Medium")) {
+                border.setBackgroundResource(R.drawable.yellow_border);
+            } else if (priority.equals("High")) {
+                border.setBackgroundResource(R.drawable.red_border);
+            }
+        }
+    }
+
     private void applyChangeStatusButtonColor(Button button, boolean selected) {
         if (selected) {
             button.setBackgroundColor(Color.parseColor("#8da450"));
         } else {
             button.setBackgroundColor(Color.parseColor("#6750a4"));
         }
+    }
+
+    private void renderUpdates(LinearLayout container, IssueModel issue) {
+        Context context = container.getContext();
+        container.removeAllViews();
+
+        List<UpdateModel> updates = issue.getUpdates();
+        if (updates == null || updates.isEmpty()) {
+            TextView emptyText = new TextView(context);
+            emptyText.setText(R.string.feed_text_no_updates);
+            emptyText.setTextColor(Color.GRAY);
+            container.addView(emptyText);
+            return;
+        }
+
+        String issueId = issue.getDocumentId();
+        boolean isTranslationMode = Boolean.TRUE.equals(translationModeMap.get(issueId));
+        Map<String, String> translations = translatedContentsMap.get(issueId);
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        SimpleDateFormat sdf = new SimpleDateFormat("h:mm a · MMM d, yyyy",
+                Locale.getDefault());
+
+        for (int i = 0; i < updates.size(); i++) {
+            UpdateModel update = updates.get(i);
+
+            View updateView = inflater.inflate(R.layout.item_update, container, false);
+            TextView headerText = updateView.findViewById(R.id.updateHeader);
+            TextView contentText = updateView.findViewById(R.id.updateContent);
+
+            String username = update.getAuthor() != null ? update.getAuthor() : "unknown";
+            String typeLabel = "@" + LanguageHelper.getTranslatedUpdateType(
+                    context, update.getType());
+            String time = update.getTimestamp() != null
+                    ? sdf.format(update.getTimestamp().toDate())
+                    : "";
+
+            String headerFull = username + " " + typeLabel + "  " + time;
+            SpannableString spannable = new SpannableString(headerFull);
+
+            int usernameEnd = username.length();
+            spannable.setSpan(new StyleSpan(Typeface.BOLD),
+                    0, usernameEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(Color.GRAY),
+                    usernameEnd, headerFull.length(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+            headerText.setText(spannable);
+
+
+            String displayContent;
+            String key = updateKey(i);
+            if (isTranslationMode && translations != null && translations.containsKey(key)) {
+                displayContent = translations.get(key);
+            } else {
+                displayContent = update.getContent();
+            }
+            contentText.setText(displayContent);
+
+            container.addView(updateView);
+        }
+    }
+
+    private void handleTranslateClick(IssueModel issue, IssueViewHolder holder) {
+        String issueId = issue.getDocumentId();
+        boolean currentMode = Boolean.TRUE.equals(translationModeMap.get(issueId));
+
+        // Translation -> Original
+        if (currentMode) {
+            translationModeMap.put(issueId, false);
+            notifyItemChanged(issueList.indexOf(issue));
+            return;
+        }
+
+
+        // Translated once - in cache
+        Map<String, String> existingTranslations = translatedContentsMap.get(issueId);
+        if (existingTranslations != null && !existingTranslations.isEmpty()
+                && translatedBefore(issue, existingTranslations)) {
+            translationModeMap.put(issueId, true);
+            notifyItemChanged(issueList.indexOf(issue));
+            return;
+        }
+
+
+        // Initial translation
+        List<TranslationTask> tasks = new ArrayList<>();
+
+        tasks.add(new TranslationTask(KEY_TITLE, issue.getTitle()));
+        tasks.add(new TranslationTask(KEY_DESCRIPTION, issue.getDescription()));
+
+        List<UpdateModel> updates = issue.getUpdates();
+        if (updates != null) {
+            for (int i = 0; i < updates.size(); i++) {
+                UpdateModel u = updates.get(i);
+                if (u.getType() == UpdateModel.UpdateType.COMMENT
+                        || u.getType() == UpdateModel.UpdateType.STAFF_NOTE) {
+                    tasks.add(new TranslationTask(updateKey(i), u.getContent()));
+                }
+            }
+        }
+
+        loadingIssueIds.add(issueId);
+        notifyItemChanged(issueList.indexOf(issue));
+
+        Context context = holder.itemView.getContext();
+        Map<String, String> results = new HashMap<>();
+        translateSequentially(context, issue, tasks, 0, results);
+    }
+
+    private void translateSequentially(Context context,
+                                       IssueModel issue,
+                                       List<TranslationTask> tasks,
+                                       int cursor,
+                                       Map<String, String> results) {
+        String issueId = issue.getDocumentId();
+
+        if (cursor >= tasks.size()) {
+            translatedContentsMap.put(issueId, results);
+            translationModeMap.put(issueId, true);
+            loadingIssueIds.remove(issueId);
+
+            int position = issueList.indexOf(issue);
+            notifyItemChanged(position);
+
+            return;
+        }
+
+        TranslationTask task = tasks.get(cursor);
+
+        TranslationRepository.getInstance().translate(task.originalText, context,
+                new TranslationCallback() {
+                    @Override
+                    public void onSuccess(String translatedText) {
+                        results.put(task.key, translatedText);
+                        translateSequentially(context, issue, tasks, cursor + 1, results);
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        results.put(task.key, task.originalText);
+                        translateSequentially(context, issue, tasks, cursor + 1, results);
+                    }
+                });
+    }
+
+    private boolean translatedBefore(IssueModel issue, Map<String, String> cache) {
+        if (cache == null) {
+            return false;
+        }
+
+        if (!cache.containsKey(KEY_TITLE)) {
+            return false;
+        }
+
+        if (!cache.containsKey(KEY_DESCRIPTION)) {
+            return false;
+        }
+
+        List<UpdateModel> updates = issue.getUpdates();
+        if (updates != null) {
+            for (int i = 0; i < updates.size(); i++) {
+                UpdateModel u = updates.get(i);
+
+                boolean isTranslatable = u.getType() == UpdateModel.UpdateType.COMMENT
+                        || u.getType() == UpdateModel.UpdateType.STAFF_NOTE;
+
+                if (isTranslatable && !cache.containsKey(updateKey(i))) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static String updateKey(int index) {
+        return "update_" + index;
     }
 
     @Override
@@ -235,6 +480,16 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     public interface OnSubmitUpdateListener {
         void onSubmitUpdate(IssueModel issue, String comment,
                             String staffNote, boolean changeStatus);
+    }
+
+    private static class TranslationTask {
+        private final String key;
+        private final String originalText;
+
+        TranslationTask(String key, String originalText) {
+            this.key = key;
+            this.originalText = originalText;
+        }
     }
 
     public static class IssueViewHolder extends RecyclerView.ViewHolder {
@@ -260,8 +515,9 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final Button changeStatusButton;
         private final EditText staffNoteInput;
         private final Button submitUpdateButton;
-        private final TextView updatesHistoryText;
-        private final Button btnViewLog;
+        private final LinearLayout updatesContainer;
+        private final TextView translateButton;
+        private final ProgressBar translateProgressBar;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -284,8 +540,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             changeStatusButton = itemView.findViewById(R.id.changeStatusButton);
             staffNoteInput = itemView.findViewById(R.id.staffNoteInput);
             submitUpdateButton = itemView.findViewById(R.id.submitUpdateButton);
-            updatesHistoryText = itemView.findViewById(R.id.updatesHistoryText);
-            btnViewLog = itemView.findViewById(R.id.btnViewLog);
+
+            updatesContainer = itemView.findViewById(R.id.updatesContainer);
+            translateButton = itemView.findViewById(R.id.translateButton);
+            translateProgressBar = itemView.findViewById(R.id.translateProgressBar);
         }
     }
 }
