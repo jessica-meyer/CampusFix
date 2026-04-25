@@ -69,8 +69,4 @@ public enum IssueStatus {
     public boolean isOpen() {
         return this != CLOSED;
     }
-
-    public boolean allowsUpvotes() {
-        return this == SUBMITTED || this == IN_REVIEW || this == IN_PROGRESS;
-    }
 }

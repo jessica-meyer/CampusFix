@@ -21,7 +21,6 @@ public class IssueDetailViewModel extends ViewModel {
     private final MutableLiveData<List<UpdateModel>> updateList = new MutableLiveData<>();
     private final MutableLiveData<String> submitResults = new MutableLiveData<>();
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
-    private final MutableLiveData<UpvoteResult> upvoteResults = new MutableLiveData<>();
 
     // Translation
     private final MutableLiveData<Boolean> isTranslated = new MutableLiveData<>(false);
@@ -46,10 +45,6 @@ public class IssueDetailViewModel extends ViewModel {
 
     public LiveData<String> getErrorMessage() {
         return errorMsg;
-    }
-
-    public LiveData<UpvoteResult> getUpvoteResults() {
-        return upvoteResults;
     }
 
     private final MutableLiveData<String> updateResult = new MutableLiveData<>();
@@ -314,75 +309,6 @@ public class IssueDetailViewModel extends ViewModel {
             submitResults.setValue("Update submitted");
         } else {
             submitResults.setValue("Nothing to submit");
-        }
-    }
-
-    public void toggleUpvote(IssueModel issue) {
-        if (issue == null || issue.getDocumentId() == null
-                || issue.getDocumentId().trim().isEmpty()) {
-            errorMsg.setValue("Unable to update vote for this issue.");
-            return;
-        }
-
-        UserAccountModel user = UserAccountModel.getInstance();
-        String userId = user.getUserId();
-        if (userId == null || userId.trim().isEmpty()) {
-            String message = "You must be logged in to vote on issues.";
-            errorMsg.setValue(message);
-            upvoteResults.setValue(UpvoteResult.failure(issue.getDocumentId(), message));
-            return;
-        }
-
-        issueRepository.toggleIssueUpvote(
-                issue.getDocumentId(),
-                userId,
-                user.getUsername(),
-                added -> upvoteResults.setValue(UpvoteResult.success(issue.getDocumentId(), added)),
-                e -> {
-                    String message = e.getMessage() == null
-                            ? "Unable to update vote."
-                            : e.getMessage();
-                    errorMsg.setValue(message);
-                    upvoteResults.setValue(UpvoteResult.failure(issue.getDocumentId(), message));
-                }
-        );
-    }
-
-    public static class UpvoteResult {
-        private final String issueId;
-        private final boolean successful;
-        private final boolean upvoted;
-        private final String message;
-
-        private UpvoteResult(String issueId, boolean successful, boolean upvoted, String message) {
-            this.issueId = issueId;
-            this.successful = successful;
-            this.upvoted = upvoted;
-            this.message = message;
-        }
-
-        public static UpvoteResult success(String issueId, boolean upvoted) {
-            return new UpvoteResult(issueId, true, upvoted, null);
-        }
-
-        public static UpvoteResult failure(String issueId, String message) {
-            return new UpvoteResult(issueId, false, false, message);
-        }
-
-        public String getIssueId() {
-            return issueId;
-        }
-
-        public boolean isSuccessful() {
-            return successful;
-        }
-
-        public boolean isUpvoted() {
-            return upvoted;
-        }
-
-        public String getMessage() {
-            return message;
         }
     }
 }

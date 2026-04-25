@@ -1,9 +1,7 @@
 package com.example.sprintproject.model;
 
 import com.google.firebase.firestore.Exclude;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 public class IssueModel {
     private String category;
@@ -17,9 +15,6 @@ public class IssueModel {
     private String creatorUserName;
     private String imageUrl;
     private List<UpdateModel> updates;
-    private Long upvoteCount;
-    private Map<String, String> upvoters;
-    private Boolean archived;
 
     // Local state, not persisted to Firestore
     @Exclude
@@ -104,40 +99,6 @@ public class IssueModel {
 
     public void setUpdates(List<UpdateModel> updates) {
         this.updates = updates;
-    }
-
-    public int getUpvoteCount() {
-        return upvoteCount == null ? 0 : upvoteCount.intValue();
-    }
-
-    public Map<String, String> getUpvoters() {
-        return upvoters == null ? Collections.emptyMap() : upvoters;
-    }
-
-    public void setUpvoteCount(Long upvoteCount) {
-        this.upvoteCount = upvoteCount;
-    }
-
-    public void setUpvoters(Map<String, String> upvoters) {
-        this.upvoters = upvoters;
-    }
-
-    public boolean isArchived() {
-        return Boolean.TRUE.equals(archived);
-    }
-
-    public void setArchived(Boolean archived) {
-        this.archived = archived;
-    }
-
-    @Exclude
-    public boolean hasUserUpvoted(String userId) {
-        return userId != null && !userId.trim().isEmpty() && getUpvoters().containsKey(userId);
-    }
-
-    @Exclude
-    public boolean allowsUpvotes() {
-        return !isArchived() && IssueStatus.fromDisplayName(status).allowsUpvotes();
     }
 
     @Exclude

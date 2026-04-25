@@ -42,47 +42,17 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/compactActionRow"
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/btnViewLog"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnViewLog"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="View Audit Log" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <Button
-                    android:id="@+id/upvoteButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/item_button_upvote" />
-
-                <TextView
-                    android:id="@+id/upvoteCountText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="@string/item_text_upvotes_zero"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
+                android:text="View Audit Log" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
 
                 <TextView
                     android:id="@+id/issueCategory"
@@ -208,7 +178,7 @@
 
                 </LinearLayout>
 
-                <!-- Add Update row -->
+                <!-- upvote/view icons and Add Update row -->
                 <LinearLayout
                     android:id="@+id/actionBarLayout"
                     android:layout_width="match_parent"
@@ -217,10 +187,19 @@
                     android:gravity="center_vertical"
                     android:layout_marginTop="4dp">
 
-                    <View
+                    <!-- Placeholder for upvote/view icons -->
+                    <LinearLayout
+                        android:id="@+id/issueActionIcons"
                         android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="horizontal"
+                        android:gravity="start|center_vertical">
+
+                        <!-- upvote ImageButton -->
+                        <!-- view ImageButton -->
+
+                    </LinearLayout>
 
                     <Button
                         android:id="@+id/addUpdateButton"
