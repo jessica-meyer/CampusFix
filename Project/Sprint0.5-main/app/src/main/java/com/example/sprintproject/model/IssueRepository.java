@@ -3,13 +3,16 @@ package com.example.sprintproject.model;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class IssueRepository {
@@ -18,6 +21,9 @@ public class IssueRepository {
     private static final String ISSUES = "issues";
     private static final String UPDATES = "updates";
     private static final String STATUS = "status";
+    private static final String UPVOTE_COUNT = "upvoteCount";
+    private static final String UPVOTERS = "upvoters";
+    private static final String ARCHIVED = "archived";
 
     public void listenForIssues(EventListener<QuerySnapshot> listener) {
         removeIssuesListener();
@@ -151,5 +157,68 @@ public class IssueRepository {
                 .set(updateModel)
                 .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
+    }
+
+    public void toggleIssueUpvote(String issueId,
+                                  String userId,
+                                  String username,
+                                  OnSuccessListener<Boolean> onSuccess,
+                                  OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        String safeUserId = userId == null ? "" : userId.trim();
+        String safeUsername = username == null || username.trim().isEmpty()
+                ? safeUserId : username.trim();
+
+        db.runTransaction(transaction -> {
+            if (safeUserId.isEmpty()) {
+                throw new IllegalStateException("Authenticated user is required to vote.");
+            }
+
+            DocumentSnapshot snapshot = transaction.get(issueRef);
+            if (!snapshot.exists()) {
+                throw new IllegalStateException("Issue no longer exists.");
+            }
+
+            boolean archived = Boolean.TRUE.equals(snapshot.getBoolean(ARCHIVED));
+            String currentStatus = snapshot.getString(STATUS);
+            if (archived || !IssueStatus.fromDisplayName(currentStatus).allowsUpvotes()) {
+                throw new IllegalStateException("Upvotes are only allowed on active issues.");
+            }
+
+            Map<String, String> existingUpvoters = readUpvoters(snapshot);
+            boolean alreadyUpvoted = existingUpvoters.containsKey(safeUserId);
+
+            if (alreadyUpvoted) {
+                existingUpvoters.remove(safeUserId);
+            } else {
+                existingUpvoters.put(safeUserId, safeUsername);
+            }
+
+            transaction.update(issueRef,
+                    UPVOTERS, existingUpvoters,
+                    UPVOTE_COUNT, (long) existingUpvoters.size());
+
+            return !alreadyUpvoted;
+        }).addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    private Map<String, String> readUpvoters(DocumentSnapshot snapshot) {
+        Object upvotersObject = snapshot.get(UPVOTERS);
+        if (!(upvotersObject instanceof Map)) {
+            return new LinkedHashMap<>();
+        }
+
+        Map<?, ?> rawMap = (Map<?, ?>) upvotersObject;
+        Map<String, String> normalized = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : rawMap.entrySet()) {
+            Object key = entry.getKey();
+            if (key == null) {
+                continue;
+            }
+            Object value = entry.getValue();
+            normalized.put(String.valueOf(key), value == null ? "" : String.valueOf(value));
+        }
+        return normalized;
     }
 }

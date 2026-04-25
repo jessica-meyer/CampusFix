@@ -195,7 +195,8 @@ public class StaffFragment extends Fragment {
     }
 
     private void handleStaffChanged(List<UserAccountModel> staffMembers) {
-        this.staffMembers = staffMembers == null ? new ArrayList<>() : new ArrayList<>(staffMembers);
+        this.staffMembers = staffMembers == null ? new ArrayList<>()
+                : new ArrayList<>(staffMembers);
         setupAssignedStaffSpinner();
 
         if (selectedIssue != null) {

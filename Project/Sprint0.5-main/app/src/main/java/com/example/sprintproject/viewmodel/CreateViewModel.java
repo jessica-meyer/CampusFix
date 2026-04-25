@@ -8,6 +8,7 @@ import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueStatus;
 import com.google.firebase.firestore.FieldValue;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class CreateViewModel extends ViewModel {
@@ -22,6 +23,9 @@ public class CreateViewModel extends ViewModel {
     public void processSubmission(Map<String, Object> data) {
         data.put("timestamp", FieldValue.serverTimestamp());
         data.put("status", IssueStatus.SUBMITTED.getDisplayName());
+        data.put("upvoteCount", 0L);
+        data.put("upvoters", new HashMap<String, String>());
+        data.put("archived", false);
 
         repository.addIssueToFirestore(data, task -> {
             if (task.isSuccessful()) {
