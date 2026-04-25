@@ -38,14 +38,6 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
 
         holder.authorText.setText(log.getAuthor());
         holder.messageText.setText(log.getContent());
-
-        if (log.getType() == UpdateModel.UpdateType.AUDIT_EVENT) {
-            holder.stateContainer.setVisibility(View.VISIBLE);
-            holder.beforeText.setText("Before: " + log.getBeforeState());
-            holder.afterText.setText("After: " + log.getAfterState());
-        } else {
-            holder.stateContainer.setVisibility(View.GONE);
-        }
     }
 
     @Override
@@ -61,9 +53,6 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
             super(itemView);
             authorText = itemView.findViewById(R.id.authorText);
             messageText = itemView.findViewById(R.id.messageText);
-            beforeText = itemView.findViewById(R.id.beforeText);
-            afterText = itemView.findViewById(R.id.afterText);
-            stateContainer = itemView.findViewById(R.id.stateContainer);
         }
     }
 }

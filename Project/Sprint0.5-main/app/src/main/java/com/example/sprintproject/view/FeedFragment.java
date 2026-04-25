@@ -61,6 +61,7 @@ public class FeedFragment extends Fragment {
         setupViews(view);
         setupRecycler();
         setupObservers();
+        setupFilter();
 
         feedViewModel.loadIssues();
     }
