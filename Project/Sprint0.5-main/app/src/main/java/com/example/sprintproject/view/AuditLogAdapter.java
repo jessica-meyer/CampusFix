@@ -37,14 +37,25 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         UpdateModel log = logList.get(position);
 
         holder.authorText.setText(log.getAuthor());
-        holder.messageText.setText(log.getContent());
+        holder.messageText.setText(getActionDescription(log));
 
-        if (log.getType() == UpdateModel.UpdateType.AUDIT_EVENT) {
-            holder.stateContainer.setVisibility(View.VISIBLE);
-            holder.beforeText.setText("Before: " + log.getBeforeState());
-            holder.afterText.setText("After: " + log.getAfterState());
+        if (log.getTimestamp() != null) {
+            String date = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
+                    .format(log.getTimestamp().toDate());
+            holder.dateText.setText(date);
         } else {
-            holder.stateContainer.setVisibility(View.GONE);
+            holder.dateText.setText("N/A");
+        }
+    }
+
+    private String getActionDescription(UpdateModel log) {
+        switch (log.getType()) {
+            case STATUS_CHANGE: return "Status Changed";
+            case COMMENT: return "Comment Added";
+            case STAFF_NOTE: return "Staff Note";
+            case UPVOTE: return "Upvoted";
+            case CREATION: return "Issue Created";
+            default: return "Activity Recorded";
         }
     }
 
@@ -54,16 +65,13 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView authorText, messageText, beforeText, afterText;
-        View stateContainer;
+        TextView authorText, messageText, dateText;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             authorText = itemView.findViewById(R.id.authorText);
             messageText = itemView.findViewById(R.id.messageText);
-            beforeText = itemView.findViewById(R.id.beforeText);
-            afterText = itemView.findViewById(R.id.afterText);
-            stateContainer = itemView.findViewById(R.id.stateContainer);
+            dateText = itemView.findViewById(R.id.dateText);
         }
     }
 }

@@ -221,4 +221,17 @@ public class IssueRepository {
         }
         return normalized;
     }
+
+    public void getSingleIssue(String issueId, OnSuccessListener<IssueModel> onSuccess, OnFailureListener onFailure) {
+        db.collection("issues").document(issueId)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    IssueModel issue = documentSnapshot.toObject(IssueModel.class);
+                    if (issue != null) {
+                        issue.setDocumentId(documentSnapshot.getId());
+                        onSuccess.onSuccess(issue);
+                    }
+                })
+                .addOnFailureListener(onFailure);
+    }
 }
