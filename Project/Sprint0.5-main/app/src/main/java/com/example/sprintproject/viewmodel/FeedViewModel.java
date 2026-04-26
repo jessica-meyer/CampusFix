@@ -17,9 +17,10 @@ import java.util.Comparator;
 import java.util.List;
 
 public class FeedViewModel extends ViewModel {
-    public static final String SORT_MOST_RECENT = "Most recent";
-    public static final String SORT_HIGHEST_PRIORITY = "Highest priority";
-    public static final String SORT_MOST_RECENTLY_UPDATED = "Most recently updated";
+    public static final int SORT_MOST_RECENT = 0;
+    public static final int SORT_HIGHEST_PRIORITY = 1;
+    public static final int SORT_MOST_RECENTLY_UPDATED = 2;
+    public static final int SORT_MOST_UPVOTED = 3;
     private static final Timestamp EARLIEST_TIMESTAMP = new Timestamp(0, 0);
 
     private final IssueRepository issueRepository;
@@ -27,7 +28,7 @@ public class FeedViewModel extends ViewModel {
     private final MutableLiveData<String> errorMsg;
     private List<IssueModel> allIssues;
     private String selectedCategory = IssueFilter.ALL_ISSUES;
-    private String selectedSort = SORT_MOST_RECENT;
+    private int selectedSort = SORT_MOST_RECENT;
 
     public FeedViewModel() {
         issueRepository = new IssueRepository();
@@ -69,7 +70,7 @@ public class FeedViewModel extends ViewModel {
         applyFilterAndSort();
     }
 
-    public void sortByOption(String selectedSort) {
+    public void sortByOption(int selectedSort) {
         this.selectedSort = selectedSort;
         applyFilterAndSort();
     }
@@ -92,11 +93,15 @@ public class FeedViewModel extends ViewModel {
         }
 
         Comparator<IssueModel> comparator;
-        if (SORT_HIGHEST_PRIORITY.equals(selectedSort)) {
+        if (selectedSort == SORT_HIGHEST_PRIORITY) {
             comparator = Comparator.comparingInt(this::priorityRank)
                     .thenComparing(this::getCreatedAtSafe, Comparator.reverseOrder());
-        } else if (SORT_MOST_RECENTLY_UPDATED.equals(selectedSort)) {
+        } else if (selectedSort == SORT_MOST_RECENTLY_UPDATED) {
             comparator = Comparator.comparing(this::getLastUpdatedSafe, Comparator.reverseOrder());
+        } else if (selectedSort == SORT_MOST_UPVOTED) {
+            comparator = Comparator.comparingInt(IssueModel::getUpvoteCount)
+                    .reversed()
+                    .thenComparing(this::getLastUpdatedSafe, Comparator.reverseOrder());
         } else {
             comparator = Comparator.comparing(this::getCreatedAtSafe, Comparator.reverseOrder());
         }

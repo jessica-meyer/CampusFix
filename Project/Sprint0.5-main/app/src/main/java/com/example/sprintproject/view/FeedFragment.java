@@ -209,8 +209,7 @@ public class FeedFragment extends Fragment {
         sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selectedSort = parent.getItemAtPosition(position).toString();
-                feedViewModel.sortByOption(selectedSort);
+                feedViewModel.sortByOption(position);
             }
 
             @Override
