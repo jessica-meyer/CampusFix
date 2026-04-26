@@ -43,20 +43,21 @@ public class StaffIssueAdapter extends
 
         String assignedStaff = issue.getAssignedStaff();
         holder.assignedStaffText.setText(
-                assignedStaff == null || assignedStaff.isEmpty() ?
-                                context.getString(R.string.staff_text_unassigned) : assignedStaff
+                assignedStaff == null || assignedStaff.isEmpty()
+                        ? context.getString(R.string.staff_text_unassigned) : assignedStaff
         );
 
         String status = issue.getStatus();
         holder.statusText.setText(
                 status == null || status.isEmpty()
                         ? context.getString(R.string.staff_text_open)
-                        : LanguageHelper.getTranslatedStatus(context,status)
+                        : LanguageHelper.getTranslatedStatus(context, status)
         );
 
         String staffUpdate = issue.getStaffUpdate();
         holder.staffUpdatesText.setText(
                 context.getString(R.string.staff_text_staff_update)
+                        + ": "
                         + ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet."
                         : staffUpdate)
         );

@@ -57,16 +57,19 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private static final String KEY_DESCRIPTION = "description";
 
     private final OnLogClickListener logClickListener;
+    private final OnDiscussionClickListener discussionClickListener;
     private final OnUpvoteClickListener upvoteClickListener;
 
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
                         OnSubmitUpdateListener submitListener,
                         OnLogClickListener logClickListener,
+                        OnDiscussionClickListener discussionClickListener,
                         OnUpvoteClickListener upvoteClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
         this.logClickListener = logClickListener;
+        this.discussionClickListener = discussionClickListener;
         this.upvoteClickListener = upvoteClickListener;
     }
 
@@ -203,6 +206,12 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         holder.btnViewLog.setOnClickListener(v -> {
             if (logClickListener != null) {
                 logClickListener.onLogClick(issue.getDocumentId());
+            }
+        });
+
+        holder.btnViewDiscussion.setOnClickListener(v -> {
+            if (discussionClickListener != null) {
+                discussionClickListener.onDiscussionClick(issue.getDocumentId());
             }
         });
     }
@@ -557,6 +566,10 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         void onUpvoteClick(IssueModel issue);
     }
 
+    public interface OnDiscussionClickListener {
+        void onDiscussionClick(String issueId);
+    }
+
     private static class TranslationTask {
         private final String key;
         private final String originalText;
@@ -594,6 +607,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final TextView translateButton;
         private final ProgressBar translateProgressBar;
         private final Button btnViewLog;
+        private final Button btnViewDiscussion;
         private final Button upvoteButton;
         private final TextView upvoteCountText;
 
@@ -623,6 +637,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             translateButton = itemView.findViewById(R.id.translateButton);
             translateProgressBar = itemView.findViewById(R.id.translateProgressBar);
             btnViewLog = itemView.findViewById(R.id.btnViewLog);
+            btnViewDiscussion = itemView.findViewById(R.id.btnViewDiscussion);
             upvoteButton = itemView.findViewById(R.id.upvoteButton);
             upvoteCountText = itemView.findViewById(R.id.upvoteCountText);
         }

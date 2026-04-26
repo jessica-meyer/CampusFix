@@ -85,6 +85,7 @@ public class FeedFragment extends Fragment {
                 this::onIssueSelected,
                 this::onUpdateSubmitted,
                 this::openAuditLog,
+                this::openDiscussion,
                 this::onUpvoteClicked
         );
         recyclerView.setAdapter(issueAdapter);
@@ -141,6 +142,13 @@ public class FeedFragment extends Fragment {
         args.putString("issueId", issueId);
         Navigation.findNavController(requireView())
                 .navigate(R.id.action_feedFragment_to_auditLogFragment, args);
+    }
+
+    private void openDiscussion(String issueId) {
+        Bundle args = new Bundle();
+        args.putString("issueId", issueId);
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_feedFragment_to_discussionFragment, args);
     }
 
     private void handleIssueListUpdate(List<IssueModel> issues) {
