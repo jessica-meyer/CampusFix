@@ -124,18 +124,23 @@ public class IssueDetailViewModel extends ViewModel {
         return true;
     }
 
-    public void applyStaffUpdate(String issueId,
-                                 String currentStatus,
+    public void applyStaffUpdate(IssueModel issue,
                                  String newStatus,
-                                 String previousAssignedStaffId,
-                                 String assignedStaff,
-                                 String assignedStaffId,
+                                 UserAccountModel assignedStaffMember,
                                  String staffNote,
                                  UserAccountModel user) {
         if (!user.isAdmin()) {
             errorMsg.setValue("Only staff can update issues.");
             return;
         }
+
+        String issueId = issue.getDocumentId();
+        String currentStatus = issue.getStatus();
+        String previousAssignedStaffId = issue.getAssignedStaffId();
+        String assignedStaff =
+                assignedStaffMember == null ? "" : assignedStaffMember.getUsername();
+        String assignedStaffId =
+                assignedStaffMember == null ? "" : assignedStaffMember.getUserId();
 
         IssueStatus current = IssueStatus.fromDisplayName(currentStatus);
         IssueStatus target = getValidatedTargetStatus(current, newStatus);
@@ -352,6 +357,39 @@ public class IssueDetailViewModel extends ViewModel {
         );
     }
 
+    public void toggleWatch(IssueModel issue) {
+        if (issue == null || issue.getDocumentId() == null
+                || issue.getDocumentId().trim().isEmpty()) {
+            errorMsg.setValue("Unable to update watch for this issue.");
+            return;
+        }
+
+        UserAccountModel user = UserAccountModel.getInstance();
+        String userId = user.getUserId();
+        String username = user.getUsername();
+        if (userId == null || userId.trim().isEmpty()) {
+            String message = "You must be logged in to watch issues.";
+            errorMsg.setValue(message);
+            watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
+            return;
+        }
+
+        issueRepository.toggleWatch(
+                issue.getDocumentId(),
+                userId,
+                username,
+                isWatching -> watchResults.setValue(WatchResult.success(issue.
+                        getDocumentId(), isWatching)),
+                e -> {
+                    String message = e.getMessage() == null
+                            ? "Unable to watch issue."
+                            : e.getMessage();
+                    errorMsg.setValue(message);
+                    watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
+                }
+        );
+    }
+
     public static class UpvoteResult {
         private final String issueId;
         private final boolean successful;
@@ -389,37 +427,7 @@ public class IssueDetailViewModel extends ViewModel {
             return message;
         }
     }
-    public void toggleWatch(IssueModel issue) {
-        if (issue == null || issue.getDocumentId() == null
-                || issue.getDocumentId().trim().isEmpty()) {
-            errorMsg.setValue("Unable to update watch for this issue.");
-            return;
-        }
 
-        UserAccountModel user = UserAccountModel.getInstance();
-        String userId = user.getUserId();
-        String username = user.getUsername();
-        if (userId == null || userId.trim().isEmpty()) {
-            String message = "You must be logged in to watch issues.";
-            errorMsg.setValue(message);
-            watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
-            return;
-        }
-
-        issueRepository.toggleWatch(
-                issue.getDocumentId(),
-                userId,
-                username,
-                isWatching -> watchResults.setValue(WatchResult.success(issue.getDocumentId(), isWatching)),
-                e -> {
-                    String message = e.getMessage() == null
-                            ? "Unable to watch issue."
-                            : e.getMessage();
-                    errorMsg.setValue(message);
-                    watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
-                }
-        );
-    }
     public static class WatchResult {
         private final String issueId;
         private final boolean successful;
@@ -439,9 +447,17 @@ public class IssueDetailViewModel extends ViewModel {
         public static WatchResult failure(String issueId, String message) {
             return new WatchResult(issueId, false, false, message);
         }
-        public String getIssueId() { return issueId; }
-        public boolean isSuccessful() { return successful; }
-        public boolean isWatching() { return watching; }
-        public String getMessage() { return message; }
+        public String getIssueId() {
+            return issueId;
+        }
+        public boolean isSuccessful() {
+            return successful;
+        }
+        public boolean isWatching() {
+            return watching;
+        }
+        public String getMessage() {
+            return message;
+        }
     }
 }

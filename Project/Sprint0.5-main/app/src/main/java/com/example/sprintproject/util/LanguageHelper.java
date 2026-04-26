@@ -35,14 +35,14 @@ public class LanguageHelper {
         }
 
         switch (type) {
-            case COMMENT:
-                return context.getString(R.string.update_type_comment);
-            case STAFF_NOTE:
-                return context.getString(R.string.update_type_staff_note);
-            case STATUS_CHANGE:
-                return context.getString(R.string.update_type_status_change);
-            default:
-                return type.toString();
+        case COMMENT:
+            return context.getString(R.string.update_type_comment);
+        case STAFF_NOTE:
+            return context.getString(R.string.update_type_staff_note);
+        case STATUS_CHANGE:
+            return context.getString(R.string.update_type_status_change);
+        default:
+            return type.toString();
         }
     }
 

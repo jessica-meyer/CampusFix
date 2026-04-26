@@ -13,7 +13,8 @@ public interface IssueFilter {
 
     List<IssueModel> filter(List<IssueModel> issues);
 
-    static IssueFilter getFilteredCategory(String selectedCategory, String userName, String userId) {
+    static IssueFilter getFilteredCategory(String selectedCategory, String userName,
+                                           String userId) {
         if (selectedCategory == null) {
             return new AllIssuesFilter();
         }

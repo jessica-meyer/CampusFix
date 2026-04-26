@@ -63,9 +63,13 @@ public class UpdateModel {
         this.type = type;
     }
 
-    public String getBeforeState() { return beforeState; }
+    public String getBeforeState() {
+        return beforeState;
+    }
 
-    public String getAfterState() {  return afterState; }
+    public String getAfterState() {
+        return afterState;
+    }
 
     public boolean isPrivate() {
         if (this.isPrivate == null) {

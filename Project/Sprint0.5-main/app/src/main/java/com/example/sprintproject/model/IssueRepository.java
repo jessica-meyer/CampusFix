@@ -221,7 +221,8 @@ public class IssueRepository {
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection(ISSUES)
                 .document(issueId)
-                .update(STATUS, newStatus.getDisplayName(), "lastUpdated", FieldValue.serverTimestamp())
+                .update(STATUS, newStatus.getDisplayName(), "lastUpdated",
+                        FieldValue.serverTimestamp())
                 .addOnSuccessListener(unused -> {
                     UpdateModel statusChange = new UpdateModel(
                             author,
@@ -309,13 +310,16 @@ public class IssueRepository {
                 existingUpvoters.remove(safeUserId);
                 //added for logs
                 transaction.delete(upvoteRef);
-                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT,
+                        (long) existingUpvoters.size());
             } else {
                 existingUpvoters.put(safeUserId, safeUsername);
                 //added for logs
-                UpvoteModel newUpvote = new UpvoteModel(userId, username, com.google.firebase.Timestamp.now());
+                UpvoteModel newUpvote = new UpvoteModel(userId, username,
+                        com.google.firebase.Timestamp.now());
                 transaction.set(upvoteRef, newUpvote);
-                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT,
+                        (long) existingUpvoters.size());
             }
 
             transaction.update(issueRef,
@@ -347,7 +351,8 @@ public class IssueRepository {
         return normalized;
     }
 
-    public void getSingleIssue(String issueId, OnSuccessListener<IssueModel> onSuccess, OnFailureListener onFailure) {
+    public void getSingleIssue(String issueId, OnSuccessListener<IssueModel> onSuccess,
+                               OnFailureListener onFailure) {
         db.collection("issues").document(issueId)
                 .get()
                 .addOnSuccessListener(documentSnapshot -> {
@@ -360,14 +365,17 @@ public class IssueRepository {
                 .addOnFailureListener(onFailure);
     }
 
-    public void getUpvotes(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess, OnFailureListener onFailure) {
+    public void getUpvotes(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess,
+                           OnFailureListener onFailure) {
         db.collection("issues").document(issueId).collection("upvotes")
                 .get()
-                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
+                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.
+                        toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
     }
 
-    public void toggleWatch(String issueId, String userId, String username, OnSuccessListener<Boolean> onSuccess, OnFailureListener onFailure) {
+    public void toggleWatch(String issueId, String userId, String username,
+                            OnSuccessListener<Boolean> onSuccess, OnFailureListener onFailure) {
         DocumentReference issueRef = db.collection(ISSUES).document(issueId);
         DocumentReference watcherRef = issueRef.collection("watchers").document(userId);
         String safeUserId = userId == null ? "" : userId.trim();
@@ -389,16 +397,19 @@ public class IssueRepository {
                 transaction.delete(watcherRef);
             } else {
                 watchers.put(safeUserId, safeUsername);
-                WatcherModel newWatcher = new WatcherModel(safeUserId, safeUsername, com.google.firebase.Timestamp.now());
+                WatcherModel newWatcher = new WatcherModel(safeUserId, safeUsername,
+                        com.google.firebase.Timestamp.now());
                 transaction.set(watcherRef, newWatcher);
             }
-            transaction.update(issueRef, "watchers", watchers, "watcherCount", (long) watchers.size(), "lastUpdated", FieldValue.serverTimestamp());
+            transaction.update(issueRef, "watchers", watchers,
+                    "watcherCount", (long) watchers.size(), "lastUpdated",
+                    FieldValue.serverTimestamp());
             return !alreadyWatching;
 
         }).addOnSuccessListener(result -> {
             Log.d("WATCH", "SUCCESS: " + result);
             onSuccess.onSuccess(result);
-                })
+        })
                 .addOnFailureListener(e -> {
                     Log.e("WATCH", "FAILED" + e.getMessage());
                     e.printStackTrace();
@@ -419,10 +430,12 @@ public class IssueRepository {
         return normalized;
     }
 
-    public void getWatchers(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess, OnFailureListener onFailure) {
+    public void getWatchers(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess,
+                            OnFailureListener onFailure) {
         db.collection(ISSUES).document(issueId).collection("watchers")
                 .get()
-                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
+                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.
+                        toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
     }
 }

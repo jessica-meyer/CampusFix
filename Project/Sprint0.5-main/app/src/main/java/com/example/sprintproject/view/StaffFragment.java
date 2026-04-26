@@ -26,7 +26,6 @@ import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UserAccountModel;
 import com.example.sprintproject.util.LanguageHelper;
-import com.example.sprintproject.viewmodel.FeedViewModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 import com.example.sprintproject.viewmodel.StaffViewModel;
 
@@ -296,17 +295,12 @@ public class StaffFragment extends Fragment {
         int selectedPosition = statusSpinner.getSelectedItemPosition();
         String selectedStatus = allowedStatuses.get(selectedPosition);
         UserAccountModel assignedStaffMember = getSelectedStaffMember();
-        String assignedStaff = assignedStaffMember == null ? "" : assignedStaffMember.getUsername();
-        String assignedStaffId = assignedStaffMember == null ? "" : assignedStaffMember.getUserId();
         String staffUpdate = staffUpdateEditText.getText().toString().trim();
 
         issueDetailViewModel.applyStaffUpdate(
-                selectedIssue.getDocumentId(),
-                selectedIssue.getStatus(),
+                selectedIssue,
                 selectedStatus,
-                selectedIssue.getAssignedStaffId(),
-                assignedStaff,
-                assignedStaffId,
+                assignedStaffMember,
                 staffUpdate,
                 UserAccountModel.getInstance()
         );
