@@ -112,7 +112,15 @@ public class DiscussionMessage {
 
     @Exclude
     public String getDisplayContent() {
-        return isDeleted() ? "Message deleted" : (content == null ? "" : content);
+        if (isDeleted()) {
+            return "Message deleted";
+        }
+
+        String displayContent = content;
+        if (displayContent == null) {
+            displayContent = "";
+        }
+        return displayContent;
     }
 
     @Exclude
