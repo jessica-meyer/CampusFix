@@ -12,6 +12,7 @@ public class IssueModel {
     private String priority;
     private String status;
     private com.google.firebase.Timestamp timestamp;
+    private com.google.firebase.Timestamp lastUpdated;
     private String title;
     private String documentId;
     private String creatorUserName;
@@ -71,6 +72,10 @@ public class IssueModel {
         return timestamp;
     }
 
+    public com.google.firebase.Timestamp getLastUpdated() {
+        return lastUpdated;
+    }
+
     public String getAssignedStaff() {
         return assignedStaff;
     }
@@ -89,6 +94,10 @@ public class IssueModel {
 
     public void setTimestamp(com.google.firebase.Timestamp timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public void setLastUpdated(com.google.firebase.Timestamp lastUpdated) {
+        this.lastUpdated = lastUpdated;
     }
     public void setStatus(String status) {
         this.status = status;

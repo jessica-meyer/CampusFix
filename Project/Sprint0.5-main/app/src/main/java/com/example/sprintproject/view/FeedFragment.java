@@ -32,6 +32,7 @@ public class FeedFragment extends Fragment {
     private RecyclerView recyclerView;
     private IssueAdapter issueAdapter;
     private Spinner filterSpinner;
+    private Spinner sortSpinner;
     private TextView emptyText;
     private IssueDetailViewModel detailViewModel;
     private String expandedIssueId = "";
@@ -73,6 +74,7 @@ public class FeedFragment extends Fragment {
     private void setupViews(View view) {
         recyclerView = view.findViewById(R.id.recyclerViewIssues);
         filterSpinner = view.findViewById(R.id.etFilter);
+        sortSpinner = view.findViewById(R.id.spinnerSort);
         emptyText = view.findViewById(R.id.emptyText);
     }
 
@@ -196,6 +198,19 @@ public class FeedFragment extends Fragment {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selectedCategory = parent.getItemAtPosition(position).toString();
                 feedViewModel.filterByCategory(selectedCategory);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // do nothing
+            }
+        });
+
+        sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedSort = parent.getItemAtPosition(position).toString();
+                feedViewModel.sortByOption(selectedSort);
             }
 
             @Override

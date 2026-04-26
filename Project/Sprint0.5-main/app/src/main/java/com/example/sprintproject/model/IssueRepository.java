@@ -7,6 +7,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -91,7 +92,7 @@ public class IssueRepository {
 
         com.google.firebase.firestore.DocumentReference issueRef =
                 db.collection(ISSUES).document(issueId);
-        batch.update(issueRef, STATUS, newStatus);
+        batch.update(issueRef, STATUS, newStatus, "lastUpdated", FieldValue.serverTimestamp());
 
         com.google.firebase.firestore.DocumentReference historyRef =
                 issueRef.collection(UPDATES).document();
@@ -110,7 +111,7 @@ public class IssueRepository {
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection(ISSUES)
                 .document(issueId)
-                .update(STATUS, newStatus.getDisplayName())
+                .update(STATUS, newStatus.getDisplayName(), "lastUpdated", FieldValue.serverTimestamp())
                 .addOnSuccessListener(unused -> {
                     UpdateModel statusChange = new UpdateModel(
                             author,
@@ -130,6 +131,7 @@ public class IssueRepository {
         Map<String, Object> issueFields = new HashMap<>();
         issueFields.put("assignedStaffId", assignedStaffId == null ? "" : assignedStaffId);
         issueFields.put("assignedStaff", assignedStaffName == null ? "" : assignedStaffName);
+        issueFields.put("lastUpdated", FieldValue.serverTimestamp());
 
         db.collection(ISSUES)
                 .document(issueId)
@@ -144,18 +146,21 @@ public class IssueRepository {
                                   OnFailureListener onFailure) {
         db.collection(ISSUES)
                 .document(issueId)
-                .update("staffUpdate", staffUpdate == null ? "" : staffUpdate)
+                .update("staffUpdate", staffUpdate == null ? "" : staffUpdate,
+                        "lastUpdated", FieldValue.serverTimestamp())
                 .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
 
     public void addUpdate(String issueId, UpdateModel updateModel,
                           OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection(ISSUES)
-                .document(issueId)
-                .collection(UPDATES)
-                .document()
-                .set(updateModel)
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference updateRef = issueRef.collection(UPDATES).document();
+
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+        batch.update(issueRef, "lastUpdated", FieldValue.serverTimestamp());
+        batch.set(updateRef, updateModel);
+        batch.commit()
                 .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
@@ -205,7 +210,8 @@ public class IssueRepository {
 
             transaction.update(issueRef,
                     UPVOTERS, existingUpvoters,
-                    UPVOTE_COUNT, (long) existingUpvoters.size());
+                    UPVOTE_COUNT, (long) existingUpvoters.size(),
+                    "lastUpdated", FieldValue.serverTimestamp());
 
             return !alreadyUpvoted;
         }).addOnSuccessListener(onSuccess)
