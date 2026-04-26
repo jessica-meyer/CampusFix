@@ -9,7 +9,7 @@ public interface IssueFilter {
     String OPEN_ISSUES = "Open Issues";
     String MY_ISSUES = "My Issues";
     String WATCHING_ISSUES = "Watching";
-    String WATCH_ISSUES = "Watch";
+    String NOT_WATCHING_ISSUES = "Not Watching";
 
     List<IssueModel> filter(List<IssueModel> issues);
 
@@ -27,7 +27,7 @@ public interface IssueFilter {
             return new MyIssuesFilter(userName);
         case WATCHING_ISSUES:
             return new WatchingIssuesFilter(userId);
-        case WATCH_ISSUES:
+        case NOT_WATCHING_ISSUES:
             return new WatchIssuesFilter(userId);
         default:
             return new CategoryFilter(selectedCategory);
