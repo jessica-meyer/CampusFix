@@ -1,5 +1,6 @@
 package com.example.sprintproject.view;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.util.LanguageHelper;
 
 import java.util.List;
 
@@ -34,23 +36,27 @@ public class StaffIssueAdapter extends
 
     @Override
     public void onBindViewHolder(@NonNull StaffIssueViewHolder holder, int position) {
+        Context context = holder.itemView.getContext();
         IssueModel issue = issueList.get(position);
 
         holder.issueNameText.setText(issue.getTitle());
 
         String assignedStaff = issue.getAssignedStaff();
         holder.assignedStaffText.setText(
-                assignedStaff == null || assignedStaff.isEmpty() ? "Unassigned" : assignedStaff
+                assignedStaff == null || assignedStaff.isEmpty() ?
+                                context.getString(R.string.staff_text_unassigned) : assignedStaff
         );
 
         String status = issue.getStatus();
         holder.statusText.setText(
-                status == null || status.isEmpty() ? "Open" : status
+                status == null || status.isEmpty()
+                        ? context.getString(R.string.staff_text_open)
+                        : LanguageHelper.getTranslatedStatus(context,status)
         );
 
         String staffUpdate = issue.getStaffUpdate();
         holder.staffUpdatesText.setText(
-                "Staff Updates: "
+                context.getString(R.string.staff_text_staff_update)
                         + ((staffUpdate == null || staffUpdate.isEmpty()) ? "No updates yet."
                         : staffUpdate)
         );

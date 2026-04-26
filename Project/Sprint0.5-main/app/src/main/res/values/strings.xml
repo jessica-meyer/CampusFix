@@ -103,10 +103,16 @@
     <string name="staff_text_tap_issue">Tap an issue above to edit it</string>
     <string name="staff_text_staff_update">Staff update</string>
     <string name="staff_button_save_update">Save Update</string>
+    <string name="staff_text_unassigned">Unassigned</string>
+    <string name="staff_text_open">Open</string>
+    <string name="staff_text_staff_updates">Staff Updates</string>
+    <string name="staff_text_no_updates">No updates yet.</string>
+    <string name="staff_filter_text_all_staff">All Staff Issues</string>
+    <string name="staff_filter_text_me">Assigned To Me</string>
 
     <!--    item_issue    -->
     <string name="item_button_add_update">Add Update</string>
-    <string name="item_button_change_status">Change Status</string>
+    <string name="item_button_change_status">Change Status to </string>
     <string name="item_button_log">Log</string>
     <string name="item_button_submit">Submit</string>
     <string name="item_button_upvote">Upvote</string>
@@ -119,5 +125,8 @@
     <string name="issue_detail_button_translate">Show Translation</string>
     <string name="issue_detail_button_show_original">Show Original</string>
     <string name="issue_detail_translation_failed">Unable to translate</string>
+
+    <!-- Audit log -->
+    <string name="log_button_back">Back to Issues</string>
 
 </resources>

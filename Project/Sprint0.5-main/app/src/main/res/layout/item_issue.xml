@@ -168,6 +168,19 @@
                     android:gravity="center_vertical"
                     android:layout_marginTop="4dp">
 
+                    <TextView
+                        android:id="@+id/btnViewLog"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp"
+                        android:text="@string/item_button_log"
+                        android:textColor="#6750a4"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"/>
+
                     <View
                         android:layout_width="0dp"
                         android:layout_height="0dp"
@@ -230,7 +243,7 @@
                         android:id="@+id/commentInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Comment"/>
+                        android:hint="@string/update_type_comment"/>
 
                     <LinearLayout
                         android:id="@+id/staffOnlyLayout"
@@ -250,7 +263,7 @@
                             android:id="@+id/staffNoteInput"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Staff Note"
+                            android:hint="@string/update_type_staff_note"
                             android:layout_marginTop="8dp"/>
 
                     </LinearLayout>

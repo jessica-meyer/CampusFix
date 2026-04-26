@@ -66,6 +66,11 @@ public class UpdateModel {
 
     public String getAfterState() {  return afterState; }
 
-    public boolean isPrivate() { return this.isPrivate; }
+    public boolean isPrivate() {
+        if (this.isPrivate == null) {
+            return false;
+        }
+        return this.isPrivate;
+    }
 }
 

@@ -1,5 +1,6 @@
 package com.example.sprintproject.view;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -24,6 +25,7 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.IssueStatus;
 import com.example.sprintproject.model.UserAccountModel;
+import com.example.sprintproject.util.LanguageHelper;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 import com.example.sprintproject.viewmodel.StaffViewModel;
 
@@ -182,8 +184,8 @@ public class StaffFragment extends Fragment {
 
     private void setupIssueFilterSpinner() {
         List<String> filterOptions = new ArrayList<>();
-        filterOptions.add("All Staff Issues");
-        filterOptions.add("Assigned To Me");
+        filterOptions.add(getString(R.string.staff_filter_text_all_staff));
+        filterOptions.add(getString(R.string.staff_filter_text_me));
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
@@ -206,11 +208,17 @@ public class StaffFragment extends Fragment {
 
     private void setupStatusSpinner(List<String> statusesToShow) {
         allowedStatuses = statusesToShow;
+        Context context = requireContext();
+
+        List<String> displayStatuses = new ArrayList<>();
+        for (String status : statusesToShow) {
+            displayStatuses.add(LanguageHelper.getTranslatedStatus(context, status));
+        }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
-                allowedStatuses
+                displayStatuses
         );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         statusSpinner.setAdapter(adapter);
@@ -218,7 +226,7 @@ public class StaffFragment extends Fragment {
 
     private void setupAssignedStaffSpinner() {
         List<String> staffNames = new ArrayList<>();
-        staffNames.add("Unassigned");
+        staffNames.add(getString(R.string.staff_text_unassigned));
 
         for (UserAccountModel staffMember : staffMembers) {
             staffNames.add(staffMember.getUsername());
@@ -283,7 +291,8 @@ public class StaffFragment extends Fragment {
             return;
         }
 
-        String selectedStatus = statusSpinner.getSelectedItem().toString();
+        int selectedPosition = statusSpinner.getSelectedItemPosition();
+        String selectedStatus = allowedStatuses.get(selectedPosition);
         UserAccountModel assignedStaffMember = getSelectedStaffMember();
         String assignedStaff = assignedStaffMember == null ? "" : assignedStaffMember.getUsername();
         String assignedStaffId = assignedStaffMember == null ? "" : assignedStaffMember.getUserId();
