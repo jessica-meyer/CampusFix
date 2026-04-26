@@ -9,7 +9,7 @@
         android:id="@+id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Audit Log"
+        android:text="@string/log_audit_title"
         android:textSize="30sp"
         android:gravity="center"
         android:fontFamily="serif"
@@ -26,7 +26,7 @@
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Back to Issues" />
+            android:text="@string/log_button_back" />
 
         <View
             android:layout_width="0dp"
@@ -51,22 +51,22 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="User"
+            android:layout_weight="1.5"
+            android:text="@string/log_text_user"
             android:textStyle="bold"/>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="2"
-            android:text="Action"
+            android:layout_weight="1.5"
+            android:text="@string/log_text_action"
             android:textStyle="bold"/>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Date"
+            android:text="@string/log_text_date"
             android:textStyle="bold"/>
     </LinearLayout>
 

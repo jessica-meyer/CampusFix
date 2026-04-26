@@ -8,6 +8,7 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +20,7 @@ import android.widget.Toast;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueModel;
 import com.example.sprintproject.model.UpdateModel;
+import com.example.sprintproject.util.LanguageHelper;
 import com.example.sprintproject.viewmodel.FeedViewModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 
@@ -204,8 +206,9 @@ public class FeedFragment extends Fragment {
         filterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selectedCategory = parent.getItemAtPosition(position).toString();
-                feedViewModel.filterByCategory(selectedCategory);
+                String englishCategory = LanguageHelper.getEnglishValueByPos(
+                        requireContext(), R.array.filterCategories, position);
+                feedViewModel.filterByCategory(englishCategory);
             }
 
             @Override

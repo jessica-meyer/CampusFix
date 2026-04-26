@@ -9,6 +9,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -384,6 +385,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
             String displayContent;
             String key = updateKey(i);
+
             if (isTranslationMode && translations != null && translations.containsKey(key)) {
                 displayContent = translations.get(key);
             } else {
@@ -606,7 +608,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final LinearLayout updatesContainer;
         private final TextView translateButton;
         private final ProgressBar translateProgressBar;
-        private final Button btnViewLog;
+        private final TextView btnViewLog;
         private final Button btnViewDiscussion;
         private final Button upvoteButton;
         private final TextView upvoteCountText;

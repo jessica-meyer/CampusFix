@@ -115,7 +115,6 @@
     <string name="item_button_add_update">Add Update</string>
     <string name="item_button_change_status">Change Status to </string>
     <string name="item_button_log">Log</string>
-    <string name="item_button_view_log">View Audit Log</string>
     <string name="item_button_discussion">Discussion</string>
     <string name="item_button_submit">Submit</string>
     <string name="item_button_upvote">Upvote</string>
@@ -130,7 +129,26 @@
     <string name="issue_detail_translation_failed">Unable to translate</string>
 
     <!-- Audit log -->
+    <string name="log_audit_title">Audit Log</string>
     <string name="log_button_back">Back to Issues</string>
+    <string name="log_text_user">User</string>
+    <string name="log_text_action">Action</string>
+    <string name="log_text_date">Date</string>
+    <string name="audit_sort_default">Sort by...</string>
+    <string name="audit_sort_date">Date</string>
+    <string name="audit_sort_type">Type</string>
+    <string name="audit_sort_user">User</string>
+    <string name="audit_action_upvoted">Upvoted</string>
+    <string name="audit_action_issue_created">Issue Created</string>
+    <string name="audit_action_default">Activity Recorded</string>
+    <string name="audit_text_comment_hidden">(Comment hidden)</string>
+    <string name="audit_text_na">N/A</string>
+    <string-array name="auditSortOptions">
+        <item>@string/audit_sort_default</item>
+        <item>@string/audit_sort_date</item>
+        <item>@string/audit_sort_type</item>
+        <item>@string/audit_sort_user</item>
+    </string-array>
 
     <!-- Discussion -->
     <string name="discussion_title">Issue Discussion</string>
@@ -155,5 +173,15 @@
     <string name="discussion_delete_title">Delete message?</string>
     <string name="discussion_delete_message">Replies will stay in the thread. This message will be replaced with a deleted marker.</string>
     <string name="discussion_delete_confirm">Delete</string>
+
+    <!-- System update messages -->
+    <string name="update_status_changed_format">Status changed to %1$s</string>
+    <string name="update_assigned_staff_format">Assigned staff changed to %1$s</string>
+
+    <!-- Analytics -->
+    <string name="analytics_text_no_issues">No issues available</string>
+    <string name="analytics_text_issue_cat">Issue Categories</string>
+    <string name="analytics_text_issue_priority">Issue Priority</string>
+    <string name="analytics_text_issue_over_time">Issues Over Time</string>
 
 </resources>

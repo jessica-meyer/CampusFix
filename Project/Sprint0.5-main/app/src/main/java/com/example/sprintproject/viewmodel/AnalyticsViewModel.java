@@ -1,4 +1,6 @@
 package com.example.sprintproject.viewmodel;
+import android.content.Context;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -6,6 +8,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.IssueModel;
+import com.example.sprintproject.util.LanguageHelper;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.data.BarEntry;
@@ -41,14 +44,14 @@ public class AnalyticsViewModel extends ViewModel {
     }
 
     @SuppressWarnings("checkstyle:Indentation")
-    public void loadIssues() {
+    public void loadIssues(Context context) {
         issueRepository.getIssues(
-                querySnapshot -> buildMaps(querySnapshot),
+                querySnapshot -> buildMaps(querySnapshot, context),
                 e -> errorMsg.setValue("Failed to load issues: " + e.getMessage())
         );
     }
 
-    private void buildMaps(QuerySnapshot querySnapshot) {
+    private void buildMaps(QuerySnapshot querySnapshot, Context context) {
         Map<String, Integer> categoryMap = new HashMap<>();
         Map<String, Integer> priorityMap = new HashMap<>();
         TreeMap<Long, Integer> timeMap = new TreeMap<>();
@@ -61,7 +64,7 @@ public class AnalyticsViewModel extends ViewModel {
             mapPut(priorityMap, issue.getPriority());
             timeMapPut(timeMap, doc);
         }
-        categoryData.setValue(addPieEntries(categoryMap));
+        categoryData.setValue(addPieEntries(categoryMap, context));
         statusData.setValue(addBarEntries(priorityMap));
         timeData.setValue(addLineEntries(timeMap));
     }
@@ -76,10 +79,11 @@ public class AnalyticsViewModel extends ViewModel {
             map.put(date, map.getOrDefault(date, 0) + 1);
         }
     }
-    private List<PieEntry> addPieEntries(Map<String, Integer> map) {
+    private List<PieEntry> addPieEntries(Map<String, Integer> map, Context context) {
         List<PieEntry> entries = new ArrayList<>();
         for (String key : map.keySet()) {
-            entries.add(new PieEntry(map.get(key), key));
+            String translated = LanguageHelper.getTranslatedCategory(context, key);
+            entries.add(new PieEntry(map.get(key), translated));
         }
         return entries;
     }

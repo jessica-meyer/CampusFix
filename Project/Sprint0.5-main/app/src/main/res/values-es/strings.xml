@@ -114,6 +114,12 @@
     <string name="item_button_change_status">Cambiar estado a </string>
     <string name="item_button_log">Registro</string>
     <string name="item_button_submit">Enviar</string>
+    <string name="item_button_discussion">Discusión</string>
+    <string name="item_button_upvote">Votar a favor</string>
+    <string name="item_button_remove_upvote">Quitar voto</string>
+    <string name="item_button_upvote_closed">Votación cerrada</string>
+    <string name="item_text_upvotes">%1$d</string>
+    <string name="item_text_upvotes_zero">0</string>
 
     <!-- Issue Detail - Translation -->
     <string name="issue_detail_button_translate">Ver traducción</string>
@@ -121,6 +127,53 @@
     <string name="issue_detail_translation_failed">No se puede traducir</string>
 
     <!-- Audit log -->
+    <string name="log_audit_title">Registro de auditoría</string>
     <string name="log_button_back">Volver a incidencias</string>
+    <string name="log_text_user">Usuario</string>
+    <string name="log_text_action">Acción</string>
+    <string name="log_text_date">Fecha</string>
+    <string name="audit_sort_default">Ordenar por...</string>
+    <string name="audit_sort_date">Fecha</string>
+    <string name="audit_sort_type">Tipo</string>
+    <string name="audit_sort_user">Usuario</string>
+    <string name="audit_action_upvoted">Votado</string>
+    <string name="audit_action_issue_created">Incidencia creada</string>
+    <string name="audit_action_default">Actividad registrada</string>
+    <string name="audit_text_comment_hidden">(Comentario oculto)</string>
+    <string name="audit_text_na">N/D</string>
+
+    <!-- Discussion -->
+    <string name="discussion_title">Discusión de la incidencia</string>
+    <string name="discussion_title_default">Discusión</string>
+    <string name="discussion_title_issue">Discusión: %1$s</string>
+    <string name="discussion_button_back">Volver a incidencias</string>
+    <string name="discussion_button_load_more">Cargar mensajes anteriores</string>
+    <string name="discussion_button_send">Enviar</string>
+    <string name="discussion_button_save">Guardar cambios</string>
+    <string name="discussion_button_cancel_context">Limpiar</string>
+    <string name="discussion_button_reply">Responder</string>
+    <string name="discussion_button_edit">Editar</string>
+    <string name="discussion_button_delete">Eliminar</string>
+    <string name="discussion_hint_message">Escribe un mensaje</string>
+    <string name="discussion_text_reply">Respuesta al hilo</string>
+    <string name="discussion_text_edited">Editado</string>
+    <string name="discussion_text_deleted">Marcador de eliminado guardado para respuestas</string>
+    <string name="discussion_text_sending">Enviando...</string>
+    <string name="discussion_replying_to">Respondiendo a %1$s</string>
+    <string name="discussion_editing_message">Editando mensaje de %1$s</string>
+    <string name="discussion_author_unknown">Usuario desconocido</string>
+    <string name="discussion_delete_title">¿Eliminar mensaje?</string>
+    <string name="discussion_delete_message">Las respuestas permanecerán en el hilo. Este mensaje será reemplazado por un marcador de eliminado.</string>
+    <string name="discussion_delete_confirm">Eliminar</string>
+
+    <!-- System update messages -->
+    <string name="update_status_changed_format">Estado cambiado a %1$s</string>
+    <string name="update_assigned_staff_format">Personal asignado cambiado a %1$s</string>
+
+    <!-- Analytics -->
+    <string name="analytics_text_no_issues">No hay incidencias disponibles</string>
+    <string name="analytics_text_issue_cat">Categorías de incidencias</string>
+    <string name="analytics_text_issue_priority">Prioridad de incidencias</string>
+    <string name="analytics_text_issue_over_time">Incidencias a lo largo del tiempo</string>
 
 </resources>

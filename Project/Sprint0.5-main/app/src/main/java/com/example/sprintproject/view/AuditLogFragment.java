@@ -47,16 +47,21 @@ public class AuditLogFragment extends Fragment {
         Spinner sortSpinner = view.findViewById(R.id.sortSpinner);
         String[] sortOptions = {"Sort by...", "Date", "Type", "User"};
 
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, sortOptions);
+        ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
+                requireContext(),
+                R.array.auditSortOptions,
+                android.R.layout.simple_spinner_item
+        );
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         sortSpinner.setAdapter(spinnerAdapter);
+
+        String[] internalSortKeys = {"", "DATE", "TYPE", "USER"};
 
         sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position > 0) {
-                    String mode = sortOptions[position].toUpperCase();
+                    String mode = internalSortKeys[position];
                     List<UpdateModel> sorted = AuditLogFragment.sortLogs(adapter.getCurrentList(), mode);
                     adapter.updateList(sorted);
                 }
