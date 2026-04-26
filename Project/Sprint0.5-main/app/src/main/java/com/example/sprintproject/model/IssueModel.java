@@ -138,6 +138,8 @@ public class IssueModel {
         return watchers == null ? Collections.emptyMap() : watchers;
     }
 
+    public void setWatchers(Map<String, String> watchers) { this.watchers = watchers; }
+
     public int getWatcherCount() {
         return watcherCount == null ? 0 : watcherCount.intValue();
     }
