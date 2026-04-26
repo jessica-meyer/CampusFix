@@ -1,5 +1,6 @@
 package com.example.sprintproject.view;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,11 +37,12 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        Context context = holder.itemView.getContext();
         UpdateModel log = logList.get(position);
         boolean isAdmin = UserAccountModel.getInstance().isAdmin();
 
         holder.authorText.setText(log.getAuthor());
-        holder.messageText.setText(getActionDescription(log));
+        holder.messageText.setText(getActionDescription(log, context));
 
         if (log.getTimestamp() != null) {
             String date = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
@@ -50,39 +52,37 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
             holder.dateText.setText("N/A");
         }
 
-        displayExtraDetails(holder, log, isAdmin);
+        displayExtraDetails(holder, log, isAdmin, context);
     }
 
-    private String getActionDescription(UpdateModel log) {
+    private String getActionDescription(UpdateModel log, Context context) {
         switch (log.getType()) {
-            case STATUS_CHANGE: return "Status Changed";
-            case COMMENT: return "Comment Added";
-            case STAFF_NOTE: return "Staff Note";
-            case UPVOTE: return "Upvoted";
-            case CREATION: return "Issue Created";
-            default: return "Activity Recorded";
+        case STATUS_CHANGE: return context.getString(R.string.update_type_status_change);
+        case COMMENT: return context.getString(R.string.update_type_comment);
+        case STAFF_NOTE: return context.getString(R.string.update_type_staff_note);
+        case UPVOTE: return context.getString(R.string.audit_action_upvoted);
+        case CREATION: return context.getString(R.string.audit_action_issue_created);
+        default: return context.getString(R.string.audit_action_default);
         }
     }
 
-    private void displayExtraDetails(ViewHolder holder, UpdateModel log, boolean isAdmin) {
+    private void displayExtraDetails(ViewHolder holder, UpdateModel log, boolean isAdmin, Context context) {
         holder.tvStaffUpdates.setVisibility(View.GONE);
 
         if (log.getType() == UpdateModel.UpdateType.STAFF_NOTE) {
             if (isAdmin) {
                 holder.tvStaffUpdates.setVisibility(View.VISIBLE);
-                holder.tvStaffUpdates.setText("Comment: " + log.getContent());
+                holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": " + log.getContent());
             } else {
                 holder.tvStaffUpdates.setVisibility(View.VISIBLE);
-                holder.tvStaffUpdates.setText("(Comment hidden)");
+                holder.tvStaffUpdates.setText(R.string.audit_text_comment_hidden);
             }
-        }
-        else if (log.getType() == UpdateModel.UpdateType.STATUS_CHANGE) {
+        } else if (log.getType() == UpdateModel.UpdateType.STATUS_CHANGE) {
             holder.tvStaffUpdates.setVisibility(View.VISIBLE);
             holder.tvStaffUpdates.setText(log.getContent());
-        }
-        else if (log.getType() == UpdateModel.UpdateType.COMMENT) {
+        } else if (log.getType() == UpdateModel.UpdateType.COMMENT) {
             holder.tvStaffUpdates.setVisibility(View.VISIBLE);
-            holder.tvStaffUpdates.setText("Comment: " + log.getContent());
+            holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": " + log.getContent());
         }
     }
 

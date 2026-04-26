@@ -21,6 +21,7 @@ import android.widget.Toast;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.UserAccountModel;
+import com.example.sprintproject.util.LanguageHelper;
 import com.example.sprintproject.viewmodel.CreateViewModel;
 
 import java.util.HashMap;
@@ -95,9 +96,14 @@ public class CreateFragment extends Fragment {
     private void handleSubmit(EditText titleInput, AppCompatSpinner categoryInput,
                               AppCompatSpinner priorityInput, EditText locationInput,
                               EditText descriptionInput, CreateViewModel createViewModel) {
+        int categoryPosition = categoryInput.getSelectedItemPosition();
+        int priorityPosition = priorityInput.getSelectedItemPosition();
+
         String title = titleInput.getText().toString().trim();
-        String category = categoryInput.getSelectedItem().toString().trim();
-        String priority = priorityInput.getSelectedItem().toString().trim();
+        String category = LanguageHelper.getEnglishValueByPos(
+                requireContext(), R.array.issueCategories, categoryPosition).trim();
+        String priority = LanguageHelper.getEnglishValueByPos(
+                requireContext(), R.array.issuePriorities, priorityPosition).trim();
         String location = locationInput.getText().toString().trim();
         String description = descriptionInput.getText().toString().trim();
 

@@ -1,5 +1,6 @@
 package com.example.sprintproject.view;
 
+import android.content.Context;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -8,6 +9,8 @@ import androidx.lifecycle.ViewModelProvider;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import com.example.sprintproject.util.LanguageHelper;
 import com.example.sprintproject.viewmodel.AnalyticsViewModel;
 
 import com.github.mikephil.charting.charts.PieChart;
@@ -79,17 +82,17 @@ public class AnalyticsFragment extends Fragment {
         lineChart = view.findViewById(R.id.lineChart);
         viewModel = new ViewModelProvider(this).get(AnalyticsViewModel.class);
         observeViewModel();
-        viewModel.loadIssues();
+        viewModel.loadIssues(requireContext());
         return view;
     }
     private void observeViewModel() {
         viewModel.getCategoryData().observe(getViewLifecycleOwner(), entries -> {
             if (entries == null || entries.isEmpty()) {
                 pieChart.clear();
-                pieChart.setNoDataText("No Issues Available");
+                pieChart.setNoDataText(getString(R.string.analytics_text_no_issues));
                 return;
             }
-            PieDataSet dataSet = new PieDataSet(entries, "Issue Categories");
+            PieDataSet dataSet = new PieDataSet(entries, getString(R.string.analytics_text_issue_cat));
             dataSet.setColors(
                     new int[]{
                         android.R.color.holo_blue_bright,
@@ -108,7 +111,7 @@ public class AnalyticsFragment extends Fragment {
                 barChart.clear();
                 return;
             }
-            BarDataSet dataSet = new BarDataSet(entries, "Issue Priority");
+            BarDataSet dataSet = new BarDataSet(entries, getString(R.string.analytics_text_issue_priority));
             BarData chart = new BarData(dataSet);
             barChart.setData(chart);
             barChart.getAxisLeft().setGranularity(1f);
@@ -118,12 +121,13 @@ public class AnalyticsFragment extends Fragment {
             barChart.getXAxis().setValueFormatter(new ValueFormatter() {
                 @Override
                 public String getFormattedValue(float value) {
+                    Context ctx = requireContext();
                     if (value == 0f) {
-                        return "Low";
+                        return LanguageHelper.getTranslatedPriority(ctx, "Low");
                     } else if (value == 1f) {
-                        return "Medium";
+                        return LanguageHelper.getTranslatedPriority(ctx, "Medium");
                     } else if (value == 2f) {
-                        return "High";
+                        return LanguageHelper.getTranslatedPriority(ctx, "High");
                     } else {
                         return "";
                     }
@@ -139,7 +143,7 @@ public class AnalyticsFragment extends Fragment {
                 lineChart.clear();
                 return;
             }
-            LineDataSet dataSet = new LineDataSet(entries, "Issues Over Time");
+            LineDataSet dataSet = new LineDataSet(entries, getString(R.string.analytics_text_issue_over_time));
             LineData chart = new LineData(dataSet);
             lineChart.setData(chart);
             lineChart.getXAxis().setValueFormatter(new ValueFormatter() {

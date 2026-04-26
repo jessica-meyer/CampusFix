@@ -21,6 +21,31 @@ public class LanguageHelper {
         return mapFromEnglishArray(context, englishCategory, R.array.issueCategories);
     }
 
+    public static String getEnglishValueByPos(Context context, int arrayResId, int position) {
+        String[] englishArray = getEnglishArray(context, arrayResId);
+        if (position < 0 || position >= englishArray.length) {
+            return "";
+        }
+        return englishArray[position];
+    }
+
+    public static String getTranslatedUpdateType(Context context, UpdateModel.UpdateType type) {
+        if (type == null) {
+            return "";
+        }
+
+        switch (type) {
+            case COMMENT:
+                return context.getString(R.string.update_type_comment);
+            case STAFF_NOTE:
+                return context.getString(R.string.update_type_staff_note);
+            case STATUS_CHANGE:
+                return context.getString(R.string.update_type_status_change);
+            default:
+                return type.toString();
+        }
+    }
+
     private static String mapFromEnglishArray(Context context,
                                               String englishValue, int arrayResId) {
         if (englishValue == null) {
@@ -37,7 +62,6 @@ public class LanguageHelper {
                 }
             }
         }
-
         return englishValue;
     }
 
@@ -45,23 +69,7 @@ public class LanguageHelper {
         Configuration config = new Configuration(context.getResources().getConfiguration());
         config.setLocale(Locale.ENGLISH);
         Context englishContext = context.createConfigurationContext(config);
+
         return englishContext.getResources().getStringArray(arrayResId);
-    }
-
-    public static String getTranslatedUpdateType(Context context, UpdateModel.UpdateType type) {
-        if (type == null) {
-            return "";
-        }
-
-        switch (type) {
-        case COMMENT:
-            return context.getString(R.string.update_type_comment);
-        case STAFF_NOTE:
-            return context.getString(R.string.update_type_staff_note);
-        case STATUS_CHANGE:
-            return context.getString(R.string.update_type_status_change);
-        default:
-            return type.toString();
-        }
     }
 }
