@@ -125,7 +125,8 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
 
             if (nextStatus != null) {
                 holder.changeStatusButton.setText(
-                        "Change Status to " + nextStatus.getDisplayName());
+                        context.getString(R.string.item_button_change_status)
+                        + LanguageHelper.getTranslatedStatus(context, nextStatus.getDisplayName()));
                 holder.changeStatusButton.setVisibility(View.VISIBLE);
 
                 boolean isSelected = Boolean.TRUE.equals(
@@ -521,7 +522,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final LinearLayout updatesContainer;
         private final TextView translateButton;
         private final ProgressBar translateProgressBar;
-        private final Button btnViewLog;
+        private final TextView btnViewLog;
 
         public IssueViewHolder(View itemView) {
             super(itemView);

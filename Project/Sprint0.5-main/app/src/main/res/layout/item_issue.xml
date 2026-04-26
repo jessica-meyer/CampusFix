@@ -42,11 +42,11 @@
 
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btnViewLog"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="View Audit Log" />
+<!--            <Button-->
+<!--                android:id="@+id/btnViewLog"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="View Audit Log" />-->
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -139,7 +139,7 @@
                     android:layout_marginTop="4dp">
 
                     <TextView
-                        android:id="@+id/logButton"
+                        android:id="@+id/btnViewLog"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:padding="8dp"
@@ -222,7 +222,7 @@
                         android:id="@+id/commentInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Comment"/>
+                        android:hint="@string/update_type_comment"/>
 
                     <LinearLayout
                         android:id="@+id/staffOnlyLayout"
@@ -242,7 +242,7 @@
                             android:id="@+id/staffNoteInput"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Staff Note"
+                            android:hint="@string/update_type_staff_note"
                             android:layout_marginTop="8dp"/>
 
                     </LinearLayout>

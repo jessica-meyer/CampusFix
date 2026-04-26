@@ -101,10 +101,16 @@
     <string name="staff_text_tap_issue">Toque un problema arriba para editarlo</string>
     <string name="staff_text_staff_update">Actualización del personal</string>
     <string name="staff_button_save_update">Guardar Actualización</string>
+    <string name="staff_text_unassigned">Sin asignar</string>
+    <string name="staff_text_open">Abierto</string>
+    <string name="staff_text_staff_updates">Actualizaciones del personal</string>
+    <string name="staff_text_no_updates">Sin actualizaciones aún.</string>
+    <string name="staff_filter_text_all_staff">Todas las incidencias del personal</string>
+    <string name="staff_filter_text_me">Asignadas a mí</string>
 
     <!--    item_issue    -->
     <string name="item_button_add_update">Añadir Actualización</string>
-    <string name="item_button_change_status">Cambiar Estado</string>
+    <string name="item_button_change_status">Cambiar estado a </string>
     <string name="item_button_log">Registro</string>
     <string name="item_button_submit">Enviar</string>
 
@@ -112,5 +118,8 @@
     <string name="issue_detail_button_translate">Ver traducción</string>
     <string name="issue_detail_button_show_original">Ver original</string>
     <string name="issue_detail_translation_failed">No se puede traducir</string>
+
+    <!-- Audit log -->
+    <string name="log_button_back">Volver a incidencias</string>
 
 </resources>
