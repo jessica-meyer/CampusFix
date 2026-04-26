@@ -79,7 +79,8 @@ public class FeedViewModel extends ViewModel {
 
     private void applyFilterAndSort() {
         String userName = UserAccountModel.getInstance().getUsername();
-        IssueFilter filter = IssueFilter.getFilteredCategory(this.selectedCategory, userName);
+        String userId = UserAccountModel.getInstance().getUserId();
+        IssueFilter filter = IssueFilter.getFilteredCategory(this.selectedCategory, userName, userId);
         List<IssueModel> filtered = filter.filter(allIssues);
         if (filtered == null) {
             filtered = new ArrayList<>();
