@@ -6,7 +6,7 @@ public class UpvoteModel {
     private String userName;
     private Timestamp timestamp;
 
-    public UpvoteModel() {} // Required for Firestore
+    public UpvoteModel() { } // Required for Firestore
 
     public UpvoteModel(String userId, String userName, Timestamp timestamp) {
         this.userId = userId;
@@ -14,6 +14,10 @@ public class UpvoteModel {
         this.timestamp = timestamp;
     }
 
-    public String getUserName() { return userName; }
-    public Timestamp getTimestamp() { return timestamp; }
+    public String getUserName() {
+        return userName;
+    }
+    public Timestamp getTimestamp() {
+        return timestamp;
+    }
 }

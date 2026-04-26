@@ -115,6 +115,8 @@
     <string name="item_button_add_update">Add Update</string>
     <string name="item_button_change_status">Change Status to </string>
     <string name="item_button_log">Log</string>
+    <string name="item_button_view_log">View Audit Log</string>
+    <string name="item_button_discussion">Discussion</string>
     <string name="item_button_submit">Submit</string>
     <string name="item_button_upvote">Upvote</string>
     <string name="item_button_remove_upvote">Remove Upvote</string>
@@ -129,5 +131,29 @@
 
     <!-- Audit log -->
     <string name="log_button_back">Back to Issues</string>
+
+    <!-- Discussion -->
+    <string name="discussion_title">Issue Discussion</string>
+    <string name="discussion_title_default">Discussion</string>
+    <string name="discussion_title_issue">Discussion: %1$s</string>
+    <string name="discussion_button_back">Back to Issues</string>
+    <string name="discussion_button_load_more">Load Earlier Messages</string>
+    <string name="discussion_button_send">Send</string>
+    <string name="discussion_button_save">Save Edit</string>
+    <string name="discussion_button_cancel_context">Clear</string>
+    <string name="discussion_button_reply">Reply</string>
+    <string name="discussion_button_edit">Edit</string>
+    <string name="discussion_button_delete">Delete</string>
+    <string name="discussion_hint_message">Write a message</string>
+    <string name="discussion_text_reply">Thread reply</string>
+    <string name="discussion_text_edited">Edited</string>
+    <string name="discussion_text_deleted">Deleted placeholder kept for replies</string>
+    <string name="discussion_text_sending">Sending...</string>
+    <string name="discussion_replying_to">Replying to %1$s</string>
+    <string name="discussion_editing_message">Editing message from %1$s</string>
+    <string name="discussion_author_unknown">Unknown user</string>
+    <string name="discussion_delete_title">Delete message?</string>
+    <string name="discussion_delete_message">Replies will stay in the thread. This message will be replaced with a deleted marker.</string>
+    <string name="discussion_delete_confirm">Delete</string>
 
 </resources>

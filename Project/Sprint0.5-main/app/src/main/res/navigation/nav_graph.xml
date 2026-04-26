@@ -13,6 +13,9 @@
         <action
             android:id="@+id/action_feedFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
+        <action
+            android:id="@+id/action_feedFragment_to_discussionFragment"
+            app:destination="@id/discussionFragment" />
     </fragment>
 
     <fragment
@@ -41,5 +44,10 @@
         android:id="@+id/auditLogFragment"
         android:name="com.example.sprintproject.view.AuditLogFragment"
         android:label="AuditLogFragment" />
+    <fragment
+        android:id="@+id/discussionFragment"
+        android:name="com.example.sprintproject.view.DiscussionFragment"
+        android:label="DiscussionFragment"
+        tools:layout="@layout/fragment_discussion" />
 
 </navigation>

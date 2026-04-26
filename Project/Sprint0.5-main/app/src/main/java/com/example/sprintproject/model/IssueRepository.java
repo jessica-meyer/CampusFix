@@ -22,6 +22,7 @@ public class IssueRepository {
     private ListenerRegistration issuesListener;
     private static final String ISSUES = "issues";
     private static final String UPDATES = "updates";
+    private static final String DISCUSSIONS = "discussions";
     private static final String STATUS = "status";
     private static final String UPVOTE_COUNT = "upvoteCount";
     private static final String UPVOTERS = "upvoters";
@@ -78,6 +79,114 @@ public class IssueRepository {
                         onSuccess.onSuccess(querySnapshot);
                     }
                 });
+    }
+
+    public ListenerRegistration listenForDiscussionMessages(String issueId,
+                                                            int pageSize,
+                                                            EventListener<QuerySnapshot> listener) {
+        return db.collection(ISSUES)
+                .document(issueId)
+                .collection(DISCUSSIONS)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(pageSize)
+                .addSnapshotListener(listener);
+    }
+
+    public void getMoreDiscussionMessages(String issueId,
+                                          DocumentSnapshot lastVisible,
+                                          int pageSize,
+                                          OnSuccessListener<QuerySnapshot> onSuccess,
+                                          OnFailureListener onFailure) {
+        Query query = db.collection(ISSUES)
+                .document(issueId)
+                .collection(DISCUSSIONS)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(pageSize);
+
+        if (lastVisible != null) {
+            query = query.startAfter(lastVisible);
+        }
+
+        query.get()
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public void addDiscussionMessage(String issueId,
+                                     DiscussionMessage message,
+                                     OnSuccessListener<Void> onSuccess,
+                                     OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference messageRef = issueRef.collection(DISCUSSIONS).document();
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("authorId", message.getAuthorId());
+        payload.put("authorName", message.getAuthorName());
+        payload.put("authorRole", message.getAuthorRole());
+        payload.put("content", message.getContent());
+        payload.put("parentMessageId", message.getParentMessageId() == null
+                ? "" : message.getParentMessageId().trim());
+        payload.put("createdAt", FieldValue.serverTimestamp());
+        payload.put("updatedAt", null);
+        payload.put("edited", false);
+        payload.put("deleted", false);
+
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+        batch.update(issueRef, "lastUpdated", FieldValue.serverTimestamp());
+        batch.set(messageRef, payload);
+        batch.commit()
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public void updateDiscussionMessage(String issueId,
+                                        String messageId,
+                                        String content,
+                                        OnSuccessListener<Void> onSuccess,
+                                        OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference messageRef = issueRef.collection(DISCUSSIONS).document(messageId);
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("content", content);
+        updates.put("updatedAt", FieldValue.serverTimestamp());
+        updates.put("edited", true);
+
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+        batch.update(issueRef, "lastUpdated", FieldValue.serverTimestamp());
+        batch.update(messageRef, updates);
+        batch.commit()
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public void softDeleteDiscussionMessage(String issueId,
+                                            String messageId,
+                                            OnSuccessListener<Void> onSuccess,
+                                            OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference messageRef = issueRef.collection(DISCUSSIONS).document(messageId);
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("content", "");
+        updates.put("deleted", true);
+        updates.put("updatedAt", FieldValue.serverTimestamp());
+
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+        batch.update(issueRef, "lastUpdated", FieldValue.serverTimestamp());
+        batch.update(messageRef, updates);
+        batch.commit()
+                .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public List<DiscussionMessage> mapDiscussionMessages(QuerySnapshot snapshot) {
+        List<DiscussionMessage> messages = snapshot.toObjects(DiscussionMessage.class);
+        List<DocumentSnapshot> docs = snapshot.getDocuments();
+        for (int i = 0; i < docs.size() && i < messages.size(); i++) {
+            messages.get(i).setDocumentId(docs.get(i).getId());
+        }
+        return messages;
     }
 
     public void addUpdateToFirestore(String issueId, UpdateModel update) {
