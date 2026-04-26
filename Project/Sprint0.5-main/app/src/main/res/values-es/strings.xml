@@ -45,7 +45,7 @@
 
     <!-- Profile - Language Settings -->
     <string name="profile_text_language_label">Idioma</string>
-    <string name="profile_toast_language_changed">Idioma cambiado</string>
+    <string name="profile_toast_language_changed">Language Changed</string>
 
     <!--    activity_start_screen    -->
     <string name="start_screen_button_start">Iniciar</string>
