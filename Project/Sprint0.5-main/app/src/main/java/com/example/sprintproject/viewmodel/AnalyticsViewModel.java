@@ -12,7 +12,6 @@ import com.example.sprintproject.util.LanguageHelper;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.data.BarEntry;
-import com.google.firebase.database.core.utilities.Tree;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
@@ -96,15 +95,15 @@ public class AnalyticsViewModel extends ViewModel {
     }
 
     private float priorityToFloat(String priority) {
-        switch(priority) {
-            case "Low" :
-                return 0;
-            case "Medium" :
-                return 1;
-            case "High" :
-                return 2;
-            default :
-                return -1;
+        switch (priority) {
+        case "Low" :
+            return 0;
+        case "Medium" :
+            return 1;
+        case "High" :
+            return 2;
+        default :
+            return -1;
         }
     }
     private List<Entry> addLineEntries(TreeMap<Long, Integer> map) {

@@ -162,30 +162,7 @@ public class AuthenticationModel {
     }
 
 
-    public interface AuthCallback {
-        void onSuccess();
 
-        void onFailure(String error);
-    }
-
-    public interface AdminCallback {
-        void onResult(boolean isAdmin);
-
-    }
-
-
-    public interface UserDataCallback {
-        void onResult(String email, String uid, String userName, boolean isAdmin);
-    }
-
-    public interface StaffMembersCallback {
-        void onResult(List<UserAccountModel> staffMembers);
-    }
-
-    public interface SimpleCallback {
-        void onSuccess();
-        void onFailure(String error);
-    }
 
     private UserAccountModel buildUserAccount(DataSnapshot snapshot) {
         UserAccountModel account = new UserAccountModel();
@@ -241,4 +218,30 @@ public class AuthenticationModel {
         admin = snapshot.child("isAdmin").getValue(Boolean.class);
         return Boolean.TRUE.equals(admin);
     }
+
+    public interface AuthCallback {
+        void onSuccess();
+
+        void onFailure(String error);
+    }
+
+    public interface AdminCallback {
+        void onResult(boolean isAdmin);
+
+    }
+
+
+    public interface UserDataCallback {
+        void onResult(String email, String uid, String userName, boolean isAdmin);
+    }
+
+    public interface StaffMembersCallback {
+        void onResult(List<UserAccountModel> staffMembers);
+    }
+
+    public interface SimpleCallback {
+        void onSuccess();
+        void onFailure(String error);
+    }
+
 }

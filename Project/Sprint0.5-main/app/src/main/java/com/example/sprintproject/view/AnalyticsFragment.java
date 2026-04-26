@@ -92,7 +92,8 @@ public class AnalyticsFragment extends Fragment {
                 pieChart.setNoDataText(getString(R.string.analytics_text_no_issues));
                 return;
             }
-            PieDataSet dataSet = new PieDataSet(entries, getString(R.string.analytics_text_issue_cat));
+            PieDataSet dataSet = new PieDataSet(entries,
+                    getString(R.string.analytics_text_issue_cat));
             dataSet.setColors(
                     new int[]{
                         android.R.color.holo_blue_bright,
@@ -111,7 +112,8 @@ public class AnalyticsFragment extends Fragment {
                 barChart.clear();
                 return;
             }
-            BarDataSet dataSet = new BarDataSet(entries, getString(R.string.analytics_text_issue_priority));
+            BarDataSet dataSet =
+                    new BarDataSet(entries, getString(R.string.analytics_text_issue_priority));
             BarData chart = new BarData(dataSet);
             barChart.setData(chart);
             barChart.getAxisLeft().setGranularity(1f);
@@ -143,14 +145,16 @@ public class AnalyticsFragment extends Fragment {
                 lineChart.clear();
                 return;
             }
-            LineDataSet dataSet = new LineDataSet(entries, getString(R.string.analytics_text_issue_over_time));
+            LineDataSet dataSet =
+                    new LineDataSet(entries, getString(R.string.analytics_text_issue_over_time));
             LineData chart = new LineData(dataSet);
             lineChart.setData(chart);
             lineChart.getXAxis().setValueFormatter(new ValueFormatter() {
                 @Override
                 public String getFormattedValue(float value) {
                     long date = (long) value * 86400000;
-                    java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("MM/dd");
+                    java.text.SimpleDateFormat dateFormat =
+                            new java.text.SimpleDateFormat("MM/dd");
                     return dateFormat.format(new java.util.Date(date));
                 }
             });
