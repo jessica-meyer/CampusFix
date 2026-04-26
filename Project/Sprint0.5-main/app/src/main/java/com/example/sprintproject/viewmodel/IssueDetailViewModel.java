@@ -124,18 +124,23 @@ public class IssueDetailViewModel extends ViewModel {
         return true;
     }
 
-    public void applyStaffUpdate(String issueId,
-                                 String currentStatus,
+    public void applyStaffUpdate(IssueModel issue,
                                  String newStatus,
-                                 String previousAssignedStaffId,
-                                 String assignedStaff,
-                                 String assignedStaffId,
+                                 UserAccountModel assignedStaffMember,
                                  String staffNote,
                                  UserAccountModel user) {
         if (!user.isAdmin()) {
             errorMsg.setValue("Only staff can update issues.");
             return;
         }
+
+        String issueId = issue.getDocumentId();
+        String currentStatus = issue.getStatus();
+        String previousAssignedStaffId = issue.getAssignedStaffId();
+        String assignedStaff =
+                assignedStaffMember == null ? "" : assignedStaffMember.getUsername();
+        String assignedStaffId =
+                assignedStaffMember == null ? "" : assignedStaffMember.getUserId();
 
         IssueStatus current = IssueStatus.fromDisplayName(currentStatus);
         IssueStatus target = getValidatedTargetStatus(current, newStatus);

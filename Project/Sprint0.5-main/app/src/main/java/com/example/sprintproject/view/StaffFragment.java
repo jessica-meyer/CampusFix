@@ -295,17 +295,12 @@ public class StaffFragment extends Fragment {
         int selectedPosition = statusSpinner.getSelectedItemPosition();
         String selectedStatus = allowedStatuses.get(selectedPosition);
         UserAccountModel assignedStaffMember = getSelectedStaffMember();
-        String assignedStaff = assignedStaffMember == null ? "" : assignedStaffMember.getUsername();
-        String assignedStaffId = assignedStaffMember == null ? "" : assignedStaffMember.getUserId();
         String staffUpdate = staffUpdateEditText.getText().toString().trim();
 
         issueDetailViewModel.applyStaffUpdate(
-                selectedIssue.getDocumentId(),
-                selectedIssue.getStatus(),
+                selectedIssue,
                 selectedStatus,
-                selectedIssue.getAssignedStaffId(),
-                assignedStaff,
-                assignedStaffId,
+                assignedStaffMember,
                 staffUpdate,
                 UserAccountModel.getInstance()
         );
