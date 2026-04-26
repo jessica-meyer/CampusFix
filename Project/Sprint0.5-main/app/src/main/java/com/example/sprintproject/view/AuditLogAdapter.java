@@ -45,7 +45,8 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         holder.messageText.setText(getActionDescription(log, context));
 
         if (log.getTimestamp() != null) {
-            String date = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
+            String date = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm",
+                    java.util.Locale.getDefault())
                     .format(log.getTimestamp().toDate());
             holder.dateText.setText(date);
         } else {
@@ -67,13 +68,15 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         }
     }
 
-    private void displayExtraDetails(ViewHolder holder, UpdateModel log, boolean isAdmin, Context context) {
+    private void displayExtraDetails(ViewHolder holder, UpdateModel log,
+                                     boolean isAdmin, Context context) {
         holder.tvStaffUpdates.setVisibility(View.GONE);
 
         if (log.getType() == UpdateModel.UpdateType.STAFF_NOTE) {
             if (isAdmin) {
                 holder.tvStaffUpdates.setVisibility(View.VISIBLE);
-                holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": " + log.getContent());
+                holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": "
+                        + log.getContent());
             } else {
                 holder.tvStaffUpdates.setVisibility(View.VISIBLE);
                 holder.tvStaffUpdates.setText(R.string.audit_text_comment_hidden);
@@ -83,7 +86,8 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
             holder.tvStaffUpdates.setText(log.getContent());
         } else if (log.getType() == UpdateModel.UpdateType.COMMENT) {
             holder.tvStaffUpdates.setVisibility(View.VISIBLE);
-            holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": " + log.getContent());
+            holder.tvStaffUpdates.setText(context.getString(R.string.update_type_comment) + ": "
+                    + log.getContent());
         }
     }
 
@@ -92,8 +96,14 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         return logList.size();
     }
 
+    public List<UpdateModel> getCurrentList() {
+        return this.logList;
+    }
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView authorText, messageText, dateText, tvStaffUpdates;
+        private TextView authorText;
+        private TextView messageText;
+        private TextView dateText;
+        private TextView tvStaffUpdates;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -104,7 +114,4 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         }
     }
 
-    public List<UpdateModel> getCurrentList() {
-        return this.logList;
-    }
 }

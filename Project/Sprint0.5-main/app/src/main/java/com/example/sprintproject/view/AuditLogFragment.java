@@ -31,7 +31,8 @@ public class AuditLogFragment extends Fragment {
     private final IssueRepository repository = new IssueRepository();
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_audit_log, container, false);
     }
 
@@ -62,7 +63,8 @@ public class AuditLogFragment extends Fragment {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position > 0) {
                     String mode = internalSortKeys[position];
-                    List<UpdateModel> sorted = AuditLogFragment.sortLogs(adapter.getCurrentList(), mode);
+                    List<UpdateModel> sorted = AuditLogFragment.sortLogs(adapter.getCurrentList(),
+                            mode);
                     adapter.updateList(sorted);
                 }
             }
@@ -122,11 +124,15 @@ public class AuditLogFragment extends Fragment {
                         masterLogList.addAll(dbUpdates);
                         masterLogList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
                         processAndDisplayLogs(masterLogList);
-                    }, e -> Toast.makeText(getContext(), "Error loading updates", Toast.LENGTH_SHORT).show());
+                    }, e -> Toast.makeText(getContext(), "Error loading updates",
+                            Toast.LENGTH_SHORT).show());
 
-                }, e -> Toast.makeText(getContext(), "Error loading watchers", Toast.LENGTH_SHORT).show());
-            }, e -> Toast.makeText(getContext(), "Error loading upvotes", Toast.LENGTH_SHORT).show());
-        }, e -> Toast.makeText(getContext(), "Error loading issue", Toast.LENGTH_SHORT).show());
+                }, e -> Toast.makeText(getContext(), "Error loading watchers",
+                        Toast.LENGTH_SHORT).show());
+            }, e -> Toast.makeText(getContext(), "Error loading upvotes",
+                    Toast.LENGTH_SHORT).show());
+        }, e -> Toast.makeText(getContext(), "Error loading issue",
+                Toast.LENGTH_SHORT).show());
     }
 
     private void processAndDisplayLogs(List<UpdateModel> masterLogList) {
@@ -149,15 +155,18 @@ public class AuditLogFragment extends Fragment {
         List<UpdateModel> sortedList = new ArrayList<>(logs);
 
         switch (mode) {
-            case "DATE":
-                sortedList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
-                break;
-            case "TYPE":
-                sortedList.sort((a, b) -> a.getType().compareTo(b.getType()));
-                break;
-            case "USER":
-                sortedList.sort((a, b) -> a.getAuthor().compareTo(b.getAuthor()));
-                break;
+        case "DATE":
+            sortedList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+            break;
+        case "TYPE":
+            sortedList.sort((a, b) -> a.getType().compareTo(b.getType()));
+            break;
+        case "USER":
+            sortedList.sort((a, b) -> a.getAuthor().compareTo(b.getAuthor()));
+            break;
+        default:
+            sortedList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+            break;
         }
         return sortedList;
     }
