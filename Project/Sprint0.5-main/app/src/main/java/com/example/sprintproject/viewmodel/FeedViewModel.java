@@ -23,6 +23,7 @@ public class FeedViewModel extends ViewModel {
     public static final int SORT_HIGHEST_PRIORITY = 1;
     public static final int SORT_MOST_RECENTLY_UPDATED = 2;
     public static final int SORT_MOST_UPVOTED = 3;
+    public static final String WATCHED_ISSUES = "Watched Issues";
     private static final Timestamp EARLIEST_TIMESTAMP = new Timestamp(0, 0);
 
     private final IssueRepository issueRepository;
