@@ -60,18 +60,21 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     private final OnLogClickListener logClickListener;
     private final OnDiscussionClickListener discussionClickListener;
     private final OnUpvoteClickListener upvoteClickListener;
+    private final OnWatchClickListener watchClickListener;
 
     public IssueAdapter(List<IssueModel> issueList, OnIssueClickListener listener,
                         OnSubmitUpdateListener submitListener,
                         OnLogClickListener logClickListener,
                         OnDiscussionClickListener discussionClickListener,
-                        OnUpvoteClickListener upvoteClickListener) {
+                        OnUpvoteClickListener upvoteClickListener,
+                        OnWatchClickListener watchClickListener) {
         this.issueList = issueList;
         this.listener = listener;
         this.submitListener = submitListener;
         this.logClickListener = logClickListener;
         this.discussionClickListener = discussionClickListener;
         this.upvoteClickListener = upvoteClickListener;
+        this.watchClickListener = watchClickListener;
     }
 
     @Override
@@ -95,6 +98,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         // basic
         setBasicFeed(holder, context, issue, status, isTranslated, translations);
         bindUpvoteState(holder, issue);
+        bindWatchState(holder, issue);
 
         // expanded
         setExpandedFeed(holder, context, issue, isTranslated, translations);
@@ -252,7 +256,18 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             upvoteClickListener.onUpvoteClick(issue);
         });
     }
-
+    private void bindWatchState(IssueViewHolder holder, IssueModel issue) {
+        String userId = UserAccountModel.getInstance().getUserId();
+        boolean isWatching = issue.isUserWatching(userId);
+        holder.watchButton.setText(
+                isWatching ? "watching" : "watch"
+        );
+        holder.watchButton.setOnClickListener(v -> {
+            if (watchClickListener != null) {
+                watchClickListener.onWatchClick(issue);
+            }
+        });
+    }
     private void setBasicFeed(IssueViewHolder holder, Context context,
                               IssueModel issue, IssueStatus status,
                               boolean isTranslated, Map<String, String> translations) {
@@ -571,6 +586,9 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
     public interface OnDiscussionClickListener {
         void onDiscussionClick(String issueId);
     }
+    public interface  OnWatchClickListener {
+        void onWatchClick(IssueModel issue);
+    }
 
     private static class TranslationTask {
         private final String key;
@@ -612,6 +630,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
         private final Button btnViewDiscussion;
         private final Button upvoteButton;
         private final TextView upvoteCountText;
+        private final Button watchButton;
 
         public IssueViewHolder(View itemView) {
             super(itemView);
@@ -642,6 +661,7 @@ public class IssueAdapter extends RecyclerView.Adapter<IssueAdapter.IssueViewHol
             btnViewDiscussion = itemView.findViewById(R.id.btnViewDiscussion);
             upvoteButton = itemView.findViewById(R.id.upvoteButton);
             upvoteCountText = itemView.findViewById(R.id.upvoteCountText);
+            watchButton = itemView.findViewById(R.id.watchButton);
         }
     }
 }
