@@ -1,11 +1,13 @@
 package com.example.sprintproject.view;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -17,6 +19,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sprintproject.R;
 import com.example.sprintproject.model.IssueRepository;
 import com.example.sprintproject.model.UpdateModel;
+import com.example.sprintproject.model.UpvoteModel;
+import com.example.sprintproject.model.UserAccountModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,38 +39,118 @@ public class AuditLogFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        Button btnBack = view.findViewById(R.id.btnBack);
-        btnBack.setOnClickListener(v -> {
-            Navigation.findNavController(v).navigateUp();
-        });
-
         recyclerView = view.findViewById(R.id.auditRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new AuditLogAdapter(new ArrayList<>());
         recyclerView.setAdapter(adapter);
 
+        Spinner sortSpinner = view.findViewById(R.id.sortSpinner);
+        String[] sortOptions = {"Sort by...", "Date", "Type", "User"};
+
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(getContext(),
+                android.R.layout.simple_spinner_item, sortOptions);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sortSpinner.setAdapter(spinnerAdapter);
+
+        sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position > 0) {
+                    String mode = sortOptions[position].toUpperCase();
+                    List<UpdateModel> sorted = AuditLogFragment.sortLogs(adapter.getCurrentList(), mode);
+                    adapter.updateList(sorted);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        Button btnBack = view.findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> {
+            Navigation.findNavController(v).navigateUp();
+        });
+
         String issueId = getArguments() != null ? getArguments().getString("issueId") : null;
 
         if (issueId != null) {
-            loadAuditLogs(issueId);
+            loadData(issueId);
         } else {
             Toast.makeText(getContext(), "Error: No Issue ID found!", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void loadAuditLogs(String issueId) {
-        repository.getIssueUpdates(issueId, snapshot -> {
-            List<UpdateModel> allLogs = snapshot.toObjects(UpdateModel.class);
+    private void loadData(String issueId) {
+        repository.getSingleIssue(issueId, issue -> {
+            List<UpdateModel> masterLogList = new ArrayList<>();
 
-            Log.d("AuditLogFragment", "Logs found: " + allLogs.size());
+            UpdateModel creationRow = new UpdateModel(
+                    issue.getCreatorUserName(),
+                    "Issue Created",
+                    UpdateModel.UpdateType.CREATION);
+            creationRow.setTimestamp(issue.getTimestamp());
+            masterLogList.add(creationRow);
 
-            if (allLogs.isEmpty()) {
-                Toast.makeText(getContext(), "No updates found for this issue.", Toast.LENGTH_SHORT).show();
-            } else {
-                adapter.updateList(allLogs);
+            repository.getUpvotes(issueId, upvotes -> {
+                for (UpvoteModel upvote : upvotes) {
+                    UpdateModel upvoteRow = new UpdateModel(
+                            upvote.getUserName(),
+                            "Upvoted",
+                            UpdateModel.UpdateType.UPVOTE);
+                    upvoteRow.setTimestamp(upvote.getTimestamp());
+                    masterLogList.add(upvoteRow);
+                }
+
+                repository.getIssueUpdates(issueId, snapshot -> {
+                    List<UpdateModel> dbUpdates = snapshot.toObjects(UpdateModel.class);
+                    masterLogList.addAll(dbUpdates);
+
+                    masterLogList.sort((a, b) -> b.getTimestamp()
+                            .compareTo(a.getTimestamp()));
+                    //adapter.updateList(masterLogList);
+                    processAndDisplayLogs(masterLogList);
+                }, e -> Toast.makeText(getContext(),
+                        "Error loading updates",
+                        Toast.LENGTH_SHORT).show());
+
+            }, e -> Toast.makeText(getContext(),
+                    "Error loading upvotes",
+                    Toast.LENGTH_SHORT).show());
+        }, e -> Toast.makeText(getContext(),
+                "Error loading issue",
+                Toast.LENGTH_SHORT).show());
+    }
+
+    private void processAndDisplayLogs(List<UpdateModel> masterLogList) {
+        boolean isAdmin = UserAccountModel.getInstance().isAdmin();
+
+        if (isAdmin) {
+            adapter.updateList(masterLogList);
+        } else {
+            List<UpdateModel> studentViewList = new ArrayList<>();
+            for (UpdateModel log : masterLogList) {
+                if (log.getType() != UpdateModel.UpdateType.STAFF_NOTE) {
+                    studentViewList.add(log);
+                }
             }
-        }, e -> {
-            Toast.makeText(getContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
+            adapter.updateList(studentViewList);
+        }
+    }
+
+    public static List<UpdateModel> sortLogs(List<UpdateModel> logs, String mode) {
+        List<UpdateModel> sortedList = new ArrayList<>(logs);
+
+        switch (mode) {
+            case "DATE":
+                sortedList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+                break;
+            case "TYPE":
+                sortedList.sort((a, b) -> a.getType().compareTo(b.getType()));
+                break;
+            case "USER":
+                sortedList.sort((a, b) -> a.getAuthor().compareTo(b.getAuthor()));
+                break;
+        }
+        return sortedList;
     }
 }

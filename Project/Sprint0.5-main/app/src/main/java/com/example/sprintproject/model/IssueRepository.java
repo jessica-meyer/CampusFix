@@ -3,13 +3,18 @@ package com.example.sprintproject.model;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class IssueRepository {
@@ -18,6 +23,9 @@ public class IssueRepository {
     private static final String ISSUES = "issues";
     private static final String UPDATES = "updates";
     private static final String STATUS = "status";
+    private static final String UPVOTE_COUNT = "upvoteCount";
+    private static final String UPVOTERS = "upvoters";
+    private static final String ARCHIVED = "archived";
 
     public void listenForIssues(EventListener<QuerySnapshot> listener) {
         removeIssuesListener();
@@ -84,7 +92,7 @@ public class IssueRepository {
 
         com.google.firebase.firestore.DocumentReference issueRef =
                 db.collection(ISSUES).document(issueId);
-        batch.update(issueRef, STATUS, newStatus);
+        batch.update(issueRef, STATUS, newStatus, "lastUpdated", FieldValue.serverTimestamp());
 
         com.google.firebase.firestore.DocumentReference historyRef =
                 issueRef.collection(UPDATES).document();
@@ -103,7 +111,7 @@ public class IssueRepository {
                                   OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
         db.collection(ISSUES)
                 .document(issueId)
-                .update(STATUS, newStatus.getDisplayName())
+                .update(STATUS, newStatus.getDisplayName(), "lastUpdated", FieldValue.serverTimestamp())
                 .addOnSuccessListener(unused -> {
                     UpdateModel statusChange = new UpdateModel(
                             author,
@@ -123,6 +131,7 @@ public class IssueRepository {
         Map<String, Object> issueFields = new HashMap<>();
         issueFields.put("assignedStaffId", assignedStaffId == null ? "" : assignedStaffId);
         issueFields.put("assignedStaff", assignedStaffName == null ? "" : assignedStaffName);
+        issueFields.put("lastUpdated", FieldValue.serverTimestamp());
 
         db.collection(ISSUES)
                 .document(issueId)
@@ -137,19 +146,114 @@ public class IssueRepository {
                                   OnFailureListener onFailure) {
         db.collection(ISSUES)
                 .document(issueId)
-                .update("staffUpdate", staffUpdate == null ? "" : staffUpdate)
+                .update("staffUpdate", staffUpdate == null ? "" : staffUpdate,
+                        "lastUpdated", FieldValue.serverTimestamp())
                 .addOnSuccessListener(onSuccess)
                 .addOnFailureListener(onFailure);
     }
 
     public void addUpdate(String issueId, UpdateModel updateModel,
                           OnSuccessListener<Void> onSuccess, OnFailureListener onFailure) {
-        db.collection(ISSUES)
-                .document(issueId)
-                .collection(UPDATES)
-                .document()
-                .set(updateModel)
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference updateRef = issueRef.collection(UPDATES).document();
+
+        com.google.firebase.firestore.WriteBatch batch = db.batch();
+        batch.update(issueRef, "lastUpdated", FieldValue.serverTimestamp());
+        batch.set(updateRef, updateModel);
+        batch.commit()
                 .addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    public void toggleIssueUpvote(String issueId,
+                                  String userId,
+                                  String username,
+                                  OnSuccessListener<Boolean> onSuccess,
+                                  OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        String safeUserId = userId == null ? "" : userId.trim();
+        String safeUsername = username == null || username.trim().isEmpty()
+                ? safeUserId : username.trim();
+        DocumentReference upvoteRef = issueRef.collection("upvotes").document(userId);
+
+        db.runTransaction(transaction -> {
+            if (safeUserId.isEmpty()) {
+                throw new IllegalStateException("Authenticated user is required to vote.");
+            }
+
+            DocumentSnapshot snapshot = transaction.get(issueRef);
+            if (!snapshot.exists()) {
+                throw new IllegalStateException("Issue no longer exists.");
+            }
+
+            boolean archived = Boolean.TRUE.equals(snapshot.getBoolean(ARCHIVED));
+            String currentStatus = snapshot.getString(STATUS);
+            if (archived || !IssueStatus.fromDisplayName(currentStatus).allowsUpvotes()) {
+                throw new IllegalStateException("Upvotes are only allowed on active issues.");
+            }
+
+            Map<String, String> existingUpvoters = readUpvoters(snapshot);
+            boolean alreadyUpvoted = existingUpvoters.containsKey(safeUserId);
+
+            if (alreadyUpvoted) {
+                existingUpvoters.remove(safeUserId);
+                //added for logs
+                transaction.delete(upvoteRef);
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
+            } else {
+                existingUpvoters.put(safeUserId, safeUsername);
+                //added for logs
+                UpvoteModel newUpvote = new UpvoteModel(userId, username, com.google.firebase.Timestamp.now());
+                transaction.set(upvoteRef, newUpvote);
+                transaction.update(issueRef, UPVOTERS, existingUpvoters, UPVOTE_COUNT, (long) existingUpvoters.size());
+            }
+
+            transaction.update(issueRef,
+                    UPVOTERS, existingUpvoters,
+                    UPVOTE_COUNT, (long) existingUpvoters.size(),
+                    "lastUpdated", FieldValue.serverTimestamp());
+
+            return !alreadyUpvoted;
+        }).addOnSuccessListener(onSuccess)
+                .addOnFailureListener(onFailure);
+    }
+
+    private Map<String, String> readUpvoters(DocumentSnapshot snapshot) {
+        Object upvotersObject = snapshot.get(UPVOTERS);
+        if (!(upvotersObject instanceof Map)) {
+            return new LinkedHashMap<>();
+        }
+
+        Map<?, ?> rawMap = (Map<?, ?>) upvotersObject;
+        Map<String, String> normalized = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : rawMap.entrySet()) {
+            Object key = entry.getKey();
+            if (key == null) {
+                continue;
+            }
+            Object value = entry.getValue();
+            normalized.put(String.valueOf(key), value == null ? "" : String.valueOf(value));
+        }
+        return normalized;
+    }
+
+    public void getSingleIssue(String issueId, OnSuccessListener<IssueModel> onSuccess, OnFailureListener onFailure) {
+        db.collection("issues").document(issueId)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    IssueModel issue = documentSnapshot.toObject(IssueModel.class);
+                    if (issue != null) {
+                        issue.setDocumentId(documentSnapshot.getId());
+                        onSuccess.onSuccess(issue);
+                    }
+                })
+                .addOnFailureListener(onFailure);
+    }
+
+    public void getUpvotes(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess, OnFailureListener onFailure) {
+        db.collection("issues").document(issueId).collection("upvotes")
+                .get()
+                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
     }
 }

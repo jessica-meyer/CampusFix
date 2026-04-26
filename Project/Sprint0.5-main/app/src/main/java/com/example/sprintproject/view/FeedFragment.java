@@ -4,7 +4,6 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,13 +23,16 @@ import com.example.sprintproject.viewmodel.FeedViewModel;
 import com.example.sprintproject.viewmodel.IssueDetailViewModel;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FeedFragment extends Fragment {
     private FeedViewModel feedViewModel;
     private RecyclerView recyclerView;
     private IssueAdapter issueAdapter;
     private Spinner filterSpinner;
+    private Spinner sortSpinner;
     private TextView emptyText;
     private IssueDetailViewModel detailViewModel;
     private String expandedIssueId = "";
@@ -72,12 +74,19 @@ public class FeedFragment extends Fragment {
     private void setupViews(View view) {
         recyclerView = view.findViewById(R.id.recyclerViewIssues);
         filterSpinner = view.findViewById(R.id.etFilter);
+        sortSpinner = view.findViewById(R.id.spinnerSort);
         emptyText = view.findViewById(R.id.emptyText);
     }
 
     private void setupRecycler() {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        issueAdapter = new IssueAdapter(new ArrayList<>(), this::onIssueSelected, this::onUpdateSubmitted, this::openAuditLog);
+        issueAdapter = new IssueAdapter(
+                new ArrayList<>(),
+                this::onIssueSelected,
+                this::onUpdateSubmitted,
+                this::openAuditLog,
+                this::onUpvoteClicked
+        );
         recyclerView.setAdapter(issueAdapter);
     }
 
@@ -96,6 +105,17 @@ public class FeedFragment extends Fragment {
                 Toast.makeText(getContext(), result, Toast.LENGTH_SHORT).show();
             }
         });
+
+        detailViewModel.getUpvoteResults().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+
+            issueAdapter.setUpvotePending(result.getIssueId(), false);
+            if (!result.isSuccessful() && result.getMessage() != null) {
+                Toast.makeText(getContext(), result.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void onIssueSelected(IssueModel issue) {
@@ -105,6 +125,15 @@ public class FeedFragment extends Fragment {
 
     private void onUpdateSubmitted(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
         detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
+    }
+
+    private void onUpvoteClicked(IssueModel issue) {
+        if (issue == null || issue.getDocumentId() == null) {
+            return;
+        }
+
+        issueAdapter.setUpvotePending(issue.getDocumentId(), true);
+        detailViewModel.toggleUpvote(issue);
     }
 
     private void openAuditLog(String issueId) {
@@ -121,8 +150,9 @@ public class FeedFragment extends Fragment {
         } else {
             recyclerView.setVisibility(View.VISIBLE);
             emptyText.setVisibility(View.GONE);
-            this.issueList = issues;
-            issueAdapter.updateList(issues);
+            List<IssueModel> mergedIssues = mergeIssueUiState(issues);
+            this.issueList = mergedIssues;
+            issueAdapter.updateList(mergedIssues);
         }
     }
 
@@ -144,12 +174,43 @@ public class FeedFragment extends Fragment {
         }
     }
 
+    private List<IssueModel> mergeIssueUiState(List<IssueModel> issues) {
+        Map<String, IssueModel> existingById = new HashMap<>();
+        for (IssueModel existing : issueList) {
+            existingById.put(existing.getDocumentId(), existing);
+        }
+
+        List<IssueModel> merged = new ArrayList<>();
+        for (IssueModel incoming : issues) {
+            IssueModel existing = existingById.get(incoming.getDocumentId());
+            if (existing != null) {
+                incoming.setExpanded(existing.isExpanded());
+                incoming.setUpdates(existing.getUpdates());
+            }
+            merged.add(incoming);
+        }
+        return merged;
+    }
+
     private void setupFilter() {
         filterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selectedCategory = parent.getItemAtPosition(position).toString();
                 feedViewModel.filterByCategory(selectedCategory);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // do nothing
+            }
+        });
+
+        sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedSort = parent.getItemAtPosition(position).toString();
+                feedViewModel.sortByOption(selectedSort);
             }
 
             @Override
