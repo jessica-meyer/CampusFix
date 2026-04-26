@@ -88,7 +88,8 @@ public class FeedFragment extends Fragment {
                 this::onUpdateSubmitted,
                 this::openAuditLog,
                 this::openDiscussion,
-                this::onUpvoteClicked
+                this::onUpvoteClicked,
+                this::onWatchClicked
         );
         recyclerView.setAdapter(issueAdapter);
     }
@@ -119,6 +120,15 @@ public class FeedFragment extends Fragment {
                 Toast.makeText(getContext(), result.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+        detailViewModel.getWatchResults().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            issueAdapter.notifyDataSetChanged();
+            if (!result.isSuccessful() && result.getMessage() != null) {
+                Toast.makeText(getContext(), result.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void onIssueSelected(IssueModel issue) {
@@ -138,7 +148,12 @@ public class FeedFragment extends Fragment {
         issueAdapter.setUpvotePending(issue.getDocumentId(), true);
         detailViewModel.toggleUpvote(issue);
     }
-
+    private void onWatchClicked(IssueModel issue) {
+        if (issue == null || issue.getDocumentId() == null) {
+            return;
+        }
+        detailViewModel.toggleWatch(issue);
+    }
     private void openAuditLog(String issueId) {
         Bundle args = new Bundle();
         args.putString("issueId", issueId);

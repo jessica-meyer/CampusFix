@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import android.util.Log;
 
 public class IssueRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -364,5 +365,57 @@ public class IssueRepository {
                 .get()
                 .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
+    }
+
+    public void toggleWatch(String issueId, String userId, String username, OnSuccessListener<Boolean> onSuccess, OnFailureListener onFailure) {
+        DocumentReference issueRef = db.collection(ISSUES).document(issueId);
+        DocumentReference watcherRef = issueRef.collection("watchers").document(userId);
+        String safeUserId = userId == null ? "" : userId.trim();
+        String safeUsername = username == null || username.trim().isEmpty()
+                ? safeUserId : username.trim();
+        db.runTransaction(transaction -> {
+            if (safeUserId.isEmpty()) {
+                throw new IllegalArgumentException("User must be logged in.");
+            }
+            DocumentSnapshot snapshot = transaction.get(issueRef);
+            if (!snapshot.exists()) {
+                throw new IllegalArgumentException("Issue no longer exists.");
+            }
+            Map<String, String> watchers = readWatchers(snapshot);
+            boolean alreadyWatching = watchers.containsKey(safeUserId);
+            Log.d("WATCH_DEBUG", "userID=" + userId + ", username= " + username);
+            if (alreadyWatching) {
+                watchers.remove(safeUserId);
+                transaction.delete(watcherRef);
+            } else {
+                watchers.put(safeUserId, safeUsername);
+                WatcherModel newWatcher = new WatcherModel(safeUserId, safeUsername, com.google.firebase.Timestamp.now());
+                transaction.set(watcherRef, newWatcher);
+            }
+            transaction.update(issueRef, "watchers", watchers, "watcherCount", (long) watchers.size(), "lastUpdated", FieldValue.serverTimestamp());
+            return !alreadyWatching;
+
+        }).addOnSuccessListener(result -> {
+            Log.d("WATCH", "SUCCESS: " + result);
+            onSuccess.onSuccess(result);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("WATCH", "FAILED" + e.getMessage());
+                    e.printStackTrace();
+                    onFailure.onFailure(e);
+                });
+    }
+    private Map<String, String> readWatchers(DocumentSnapshot snapshot) {
+        Object watchersObject = snapshot.get("watchers");
+        if (!(watchersObject instanceof Map)) {
+            return new LinkedHashMap<>();
+        }
+
+        Map<?, ?> rawMap = (Map<?, ?>) watchersObject;
+        Map<String, String> normalized = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : rawMap.entrySet()) {
+            normalized.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
+        }
+        return normalized;
     }
 }

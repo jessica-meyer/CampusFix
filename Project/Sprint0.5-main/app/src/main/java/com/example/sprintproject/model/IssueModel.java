@@ -20,6 +20,8 @@ public class IssueModel {
     private List<UpdateModel> updates;
     private Long upvoteCount;
     private Map<String, String> upvoters;
+    private Long watcherCount;
+    private Map<String, String> watchers;
     private Boolean archived;
 
     // Local state, not persisted to Firestore
@@ -123,6 +125,7 @@ public class IssueModel {
         return upvoters == null ? Collections.emptyMap() : upvoters;
     }
 
+
     public void setUpvoteCount(Long upvoteCount) {
         this.upvoteCount = upvoteCount;
     }
@@ -131,6 +134,16 @@ public class IssueModel {
         this.upvoters = upvoters;
     }
 
+    public Map<String, String> getWatchers() {
+        return watchers == null ? Collections.emptyMap() : watchers;
+    }
+
+    public int getWatcherCount() {
+        return watcherCount == null ? 0 : watcherCount.intValue();
+    }
+    public void setWatcherCount(Long watcherCount) {
+        this.watcherCount = watcherCount;
+    }
     public boolean isArchived() {
         return Boolean.TRUE.equals(archived);
     }
@@ -147,6 +160,11 @@ public class IssueModel {
     @Exclude
     public boolean allowsUpvotes() {
         return !isArchived() && IssueStatus.fromDisplayName(status).allowsUpvotes();
+    }
+
+    @Exclude
+    public boolean isUserWatching(String userId) {
+        return userId != null && getWatchers().containsKey(userId);
     }
 
     @Exclude
