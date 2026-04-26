@@ -62,6 +62,7 @@ public class AuditLogAdapter extends RecyclerView.Adapter<AuditLogAdapter.ViewHo
         case STAFF_NOTE: return context.getString(R.string.update_type_staff_note);
         case UPVOTE: return context.getString(R.string.audit_action_upvoted);
         case CREATION: return context.getString(R.string.audit_action_issue_created);
+        case WATCHER: return context.getString(R.string.audit_action_watch);
         default: return context.getString(R.string.audit_action_default);
         }
     }

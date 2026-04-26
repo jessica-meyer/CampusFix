@@ -9,7 +9,8 @@ public class UpdateModel {
         STAFF_NOTE,
         AUDIT_EVENT,
         CREATION,
-        UPVOTE
+        UPVOTE,
+        WATCHER
     }
     private String author;
     private Timestamp timestamp;

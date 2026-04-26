@@ -106,24 +106,27 @@ public class AuditLogFragment extends Fragment {
                     masterLogList.add(upvoteRow);
                 }
 
-                repository.getIssueUpdates(issueId, snapshot -> {
-                    List<UpdateModel> dbUpdates = snapshot.toObjects(UpdateModel.class);
-                    masterLogList.addAll(dbUpdates);
+                repository.getWatchers(issueId, watchers -> {
+                    for (UpvoteModel watch : watchers) {
+                        UpdateModel watchRow = new UpdateModel(
+                                watch.getUserName(),
+                                "Watching Issue",
+                                UpdateModel.UpdateType.WATCHER
+                        );
+                        watchRow.setTimestamp(watch.getTimestamp());
+                        masterLogList.add(watchRow);
+                    }
 
-                    masterLogList.sort((a, b) -> b.getTimestamp()
-                            .compareTo(a.getTimestamp()));
-                    //adapter.updateList(masterLogList);
-                    processAndDisplayLogs(masterLogList);
-                }, e -> Toast.makeText(getContext(),
-                        "Error loading updates",
-                        Toast.LENGTH_SHORT).show());
+                    repository.getIssueUpdates(issueId, snapshot -> {
+                        List<UpdateModel> dbUpdates = snapshot.toObjects(UpdateModel.class);
+                        masterLogList.addAll(dbUpdates);
+                        masterLogList.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+                        processAndDisplayLogs(masterLogList);
+                    }, e -> Toast.makeText(getContext(), "Error loading updates", Toast.LENGTH_SHORT).show());
 
-            }, e -> Toast.makeText(getContext(),
-                    "Error loading upvotes",
-                    Toast.LENGTH_SHORT).show());
-        }, e -> Toast.makeText(getContext(),
-                "Error loading issue",
-                Toast.LENGTH_SHORT).show());
+                }, e -> Toast.makeText(getContext(), "Error loading watchers", Toast.LENGTH_SHORT).show());
+            }, e -> Toast.makeText(getContext(), "Error loading upvotes", Toast.LENGTH_SHORT).show());
+        }, e -> Toast.makeText(getContext(), "Error loading issue", Toast.LENGTH_SHORT).show());
     }
 
     private void processAndDisplayLogs(List<UpdateModel> masterLogList) {

@@ -141,6 +141,7 @@
     <string name="audit_sort_type">Type</string>
     <string name="audit_sort_user">User</string>
     <string name="audit_action_upvoted">Upvoted</string>
+    <string name="audit_action_watch">Watching</string>
     <string name="audit_action_issue_created">Issue Created</string>
     <string name="audit_action_default">Activity Recorded</string>
     <string name="audit_text_comment_hidden">(Comment hidden)</string>

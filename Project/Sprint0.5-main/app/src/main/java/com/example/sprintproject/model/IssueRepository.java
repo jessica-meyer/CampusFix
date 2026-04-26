@@ -418,4 +418,11 @@ public class IssueRepository {
         }
         return normalized;
     }
+
+    public void getWatchers(String issueId, OnSuccessListener<List<UpvoteModel>> onSuccess, OnFailureListener onFailure) {
+        db.collection(ISSUES).document(issueId).collection("watchers")
+                .get()
+                .addOnSuccessListener(snapshot -> onSuccess.onSuccess(snapshot.toObjects(UpvoteModel.class)))
+                .addOnFailureListener(onFailure);
+    }
 }

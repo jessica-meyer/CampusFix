@@ -139,6 +139,7 @@
     <string name="audit_sort_type">Tipo</string>
     <string name="audit_sort_user">Usuario</string>
     <string name="audit_action_upvoted">Votado</string>
+    <string name="audit_action_watch">Mirando</string>
     <string name="audit_action_issue_created">Incidencia creada</string>
     <string name="audit_action_default">Actividad registrada</string>
     <string name="audit_text_comment_hidden">(Comentario oculto)</string>
