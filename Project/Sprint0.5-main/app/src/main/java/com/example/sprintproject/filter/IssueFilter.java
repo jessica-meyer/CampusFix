@@ -8,11 +8,13 @@ public interface IssueFilter {
     String ALL_ISSUES = "All Issues";
     String OPEN_ISSUES = "Open Issues";
     String MY_ISSUES = "My Issues";
+    String WATCHING_ISSUES = "Watching";
+    String WATCH_ISSUES = "Watch";
 
     List<IssueModel> filter(List<IssueModel> issues);
 
-    static IssueFilter getFilteredCategory(String selectedCategory, String userName) {
-        if (selectedCategory == null || userName == null) {
+    static IssueFilter getFilteredCategory(String selectedCategory, String userName, String userId) {
+        if (selectedCategory == null) {
             return new AllIssuesFilter();
         }
 
@@ -23,6 +25,10 @@ public interface IssueFilter {
             return new OpenIssuesFilter();
         case MY_ISSUES:
             return new MyIssuesFilter(userName);
+        case WATCHING_ISSUES:
+            return new WatchingIssuesFilter(userId);
+        case WATCH_ISSUES:
+            return new WatchIssuesFilter(userId);
         default:
             return new CategoryFilter(selectedCategory);
         }
