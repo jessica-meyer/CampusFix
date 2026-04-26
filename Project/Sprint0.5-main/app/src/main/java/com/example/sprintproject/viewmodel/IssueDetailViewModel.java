@@ -352,6 +352,39 @@ public class IssueDetailViewModel extends ViewModel {
         );
     }
 
+    public void toggleWatch(IssueModel issue) {
+        if (issue == null || issue.getDocumentId() == null
+                || issue.getDocumentId().trim().isEmpty()) {
+            errorMsg.setValue("Unable to update watch for this issue.");
+            return;
+        }
+
+        UserAccountModel user = UserAccountModel.getInstance();
+        String userId = user.getUserId();
+        String username = user.getUsername();
+        if (userId == null || userId.trim().isEmpty()) {
+            String message = "You must be logged in to watch issues.";
+            errorMsg.setValue(message);
+            watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
+            return;
+        }
+
+        issueRepository.toggleWatch(
+                issue.getDocumentId(),
+                userId,
+                username,
+                isWatching -> watchResults.setValue(WatchResult.success(issue.
+                        getDocumentId(), isWatching)),
+                e -> {
+                    String message = e.getMessage() == null
+                            ? "Unable to watch issue."
+                            : e.getMessage();
+                    errorMsg.setValue(message);
+                    watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
+                }
+        );
+    }
+
     public static class UpvoteResult {
         private final String issueId;
         private final boolean successful;
@@ -389,37 +422,7 @@ public class IssueDetailViewModel extends ViewModel {
             return message;
         }
     }
-    public void toggleWatch(IssueModel issue) {
-        if (issue == null || issue.getDocumentId() == null
-                || issue.getDocumentId().trim().isEmpty()) {
-            errorMsg.setValue("Unable to update watch for this issue.");
-            return;
-        }
 
-        UserAccountModel user = UserAccountModel.getInstance();
-        String userId = user.getUserId();
-        String username = user.getUsername();
-        if (userId == null || userId.trim().isEmpty()) {
-            String message = "You must be logged in to watch issues.";
-            errorMsg.setValue(message);
-            watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
-            return;
-        }
-
-        issueRepository.toggleWatch(
-                issue.getDocumentId(),
-                userId,
-                username,
-                isWatching -> watchResults.setValue(WatchResult.success(issue.getDocumentId(), isWatching)),
-                e -> {
-                    String message = e.getMessage() == null
-                            ? "Unable to watch issue."
-                            : e.getMessage();
-                    errorMsg.setValue(message);
-                    watchResults.setValue(WatchResult.failure(issue.getDocumentId(), message));
-                }
-        );
-    }
     public static class WatchResult {
         private final String issueId;
         private final boolean successful;
@@ -439,9 +442,17 @@ public class IssueDetailViewModel extends ViewModel {
         public static WatchResult failure(String issueId, String message) {
             return new WatchResult(issueId, false, false, message);
         }
-        public String getIssueId() { return issueId; }
-        public boolean isSuccessful() { return successful; }
-        public boolean isWatching() { return watching; }
-        public String getMessage() { return message; }
+        public String getIssueId() {
+            return issueId;
+        }
+        public boolean isSuccessful() {
+            return successful;
+        }
+        public boolean isWatching() {
+            return watching;
+        }
+        public String getMessage() {
+            return message;
+        }
     }
 }

@@ -8,7 +8,6 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -136,7 +135,8 @@ public class FeedFragment extends Fragment {
         detailViewModel.startListeningForUpdates(issue.getDocumentId());
     }
 
-    private void onUpdateSubmitted(IssueModel issue, String comment, String staffNote, boolean changeStatus) {
+    private void onUpdateSubmitted(IssueModel issue, String comment, String staffNote,
+                                   boolean changeStatus) {
         detailViewModel.submitUpdate(issue, comment, staffNote, changeStatus);
     }
 
@@ -182,7 +182,8 @@ public class FeedFragment extends Fragment {
     }
 
     private void handleUpdates(List<UpdateModel> updates) {
-        if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null || updates == null) {
+        if (expandedIssueId == null || expandedIssueId.isEmpty() || issueList == null
+                || updates == null) {
             return;
         }
 

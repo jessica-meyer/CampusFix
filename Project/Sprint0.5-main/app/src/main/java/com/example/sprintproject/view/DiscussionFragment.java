@@ -23,7 +23,8 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.model.DiscussionMessage;
 import com.example.sprintproject.viewmodel.DiscussionViewModel;
 
-public class DiscussionFragment extends Fragment implements DiscussionAdapter.DiscussionActionListener {
+public class DiscussionFragment extends Fragment implements
+        DiscussionAdapter.DiscussionActionListener {
     private DiscussionViewModel viewModel;
     private DiscussionAdapter adapter;
     private RecyclerView recyclerView;
@@ -179,7 +180,8 @@ public class DiscussionFragment extends Fragment implements DiscussionAdapter.Di
     }
 
     private String safeAuthor(DiscussionMessage message) {
-        if (message == null || message.getAuthorName() == null || message.getAuthorName().trim().isEmpty()) {
+        if (message == null || message.getAuthorName() == null
+                || message.getAuthorName().trim().isEmpty()) {
             return getString(R.string.discussion_author_unknown);
         }
         return message.getAuthorName();
@@ -213,13 +215,15 @@ public class DiscussionFragment extends Fragment implements DiscussionAdapter.Di
                         (dialog, which) -> {
                             if (editingMessage != null
                                     && message.getDocumentId() != null
-                                    && message.getDocumentId().equals(editingMessage.getDocumentId())) {
+                                    && message.getDocumentId().equals(editingMessage.
+                                    getDocumentId())) {
                                 editingMessage = null;
                                 inputMessage.setText("");
                             }
                             if (replyingToMessage != null
                                     && message.getDocumentId() != null
-                                    && message.getDocumentId().equals(replyingToMessage.getDocumentId())) {
+                                    && message.getDocumentId().equals(replyingToMessage.
+                                    getDocumentId())) {
                                 replyingToMessage = null;
                             }
                             updateComposerState();

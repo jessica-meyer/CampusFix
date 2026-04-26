@@ -82,7 +82,8 @@ public final class DiscussionThreadUtils {
         }
     }
 
-    private static void addAll(Map<String, DiscussionMessage> byId, List<DiscussionMessage> source) {
+    private static void addAll(Map<String, DiscussionMessage> byId,
+                               List<DiscussionMessage> source) {
         if (source == null) {
             return;
         }

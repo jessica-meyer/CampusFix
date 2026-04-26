@@ -225,7 +225,8 @@ public class DiscussionViewModel extends ViewModel {
         return message != null
                 && user != null
                 && !message.isDeleted()
-                && ((message.getAuthorId() != null && message.getAuthorId().equals(user.getUserId()))
+                && ((message.getAuthorId() != null && message.getAuthorId().
+                equals(user.getUserId()))
                 || user.isAdmin());
     }
 
