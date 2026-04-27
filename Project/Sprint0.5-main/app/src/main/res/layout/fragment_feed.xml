@@ -6,6 +6,14 @@
     android:orientation="vertical"
     tools:context=".view.FeedFragment">
 
+    <ImageButton
+        android:id="@+id/btnNotifications"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@android:drawable/ic_lock_idle_alarm"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Notifications"/>
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -16,6 +16,9 @@
         <action
             android:id="@+id/action_feedFragment_to_discussionFragment"
             app:destination="@id/discussionFragment" />
+        <action
+            android:id="@+id/action_feedFragment_to_notificationsFragment"
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
     <fragment
@@ -49,5 +52,9 @@
         android:name="com.example.sprintproject.view.DiscussionFragment"
         android:label="DiscussionFragment"
         tools:layout="@layout/fragment_discussion" />
+    <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="com.example.sprintproject.view.NotificationsFragment"
+        android:label="Notifications" />
 
 </navigation>
