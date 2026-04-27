@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -77,6 +78,11 @@ public class FeedFragment extends Fragment {
         filterSpinner = view.findViewById(R.id.etFilter);
         sortSpinner = view.findViewById(R.id.spinnerSort);
         emptyText = view.findViewById(R.id.emptyText);
+        ImageButton btnNotifications = view.findViewById(R.id.btnNotifications);
+        btnNotifications.setOnClickListener(v -> {
+            Navigation.findNavController(v)
+                    .navigate(R.id.action_feedFragment_to_notificationsFragment);
+        });
     }
 
     private void setupRecycler() {

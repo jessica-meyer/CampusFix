@@ -438,4 +438,21 @@ public class IssueRepository {
                         toObjects(UpvoteModel.class)))
                 .addOnFailureListener(onFailure);
     }
+
+    public void getNotifications(String userId,
+                                 OnSuccessListener<QuerySnapshot> onSuccess,
+                                 OnFailureListener onFailure) {
+        db.collection("notifications")
+                .whereEqualTo("userId", userId)
+                .orderBy("timestamp", Query.Direction.DESCENDING)
+                .addSnapshotListener((snapshot, e) -> {
+                    if (e != null) {
+                        onFailure.onFailure(e);
+                        return;
+                    }
+                    if (snapshot != null) {
+                        onSuccess.onSuccess(snapshot);
+                    }
+                });
+    }
 }
