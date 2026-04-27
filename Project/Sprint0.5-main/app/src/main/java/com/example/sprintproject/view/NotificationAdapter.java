@@ -47,8 +47,8 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView message;
-        TextView timestamp;
+        private TextView message;
+        private TextView timestamp;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             message = itemView.findViewById(R.id.notificationMessage);

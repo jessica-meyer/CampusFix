@@ -1,14 +1,14 @@
 package com.example.sprintproject.model;
 import com.google.firebase.Timestamp;
 
-import java.sql.Time;
-
 public class NotificationModel {
     private String userId;
     private String issueId;
     private String message;
     private Timestamp timestamp;
-    public NotificationModel() {}
+    public NotificationModel() {
+
+    }
     public NotificationModel(String userId, String issueId, String message, Timestamp timestamp) {
         this.userId = userId;
         this.issueId = issueId;

@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.model.NotificationModel;
 import com.example.sprintproject.viewmodel.NotificationsViewModel;
 
 import java.util.ArrayList;
@@ -25,7 +24,9 @@ public class NotificationsFragment extends Fragment {
     private NotificationsViewModel viewModel;
     private NotificationAdapter adapter;
 
-    public NotificationsFragment() {}
+    public NotificationsFragment() {
+
+    }
 
     @Nullable
     @Override
